@@ -125,7 +125,7 @@ card:
           <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
         </div>
 
-        {# Cloudflare Turnstile. It shows itself only when it needs a click. #}
+        {# Cloudflare Turnstile, always shown once the form is (see loadCheck). The line under it says what the check is doing while Place order waits for it. #}
         <div class="order-check" id="order-check"></div>
         <p class="order-hint" id="order-check-hint" role="status"></p>
         <p class="order-error" id="order-error" role="alert" hidden></p>
@@ -197,8 +197,11 @@ card:
   let products = [];
   let current = BUILT; // A local name: `window` is the browser's.
   let sending = false;
-  // The Turnstile widget, its latest token, and whether its script failed to load.
-  let check = null, token = "", checkBroken = false;
+  // The Turnstile widget and its latest unspent token. `stuck` is why the check can't give one (said on the
+  // page, see loadCheck), `lastError` Cloudflare's newest error while its own retry may still bring a token,
+  // `asking` whether the widget shows a checkbox, `spent` whether a press has taken the token.
+  let check = null, token = "", stuck = "", lastError = "", asking = false, loaded = false, spent = false;
+  let checkStarted = false, giveUpTimer = 0, stopCounted = false;
   const cart = new Map();
 
   const say = (text) => { status.textContent = text; status.hidden = !text; };
@@ -231,7 +234,9 @@ card:
     const items = chosen();
     fillSummary($("order-summary"), items);
     $("order-total").textContent = money(items.reduce((sum, p) => sum + p.quantity * p.price, 0));
-    submit.disabled = sending || items.length === 0;
+    // Held while the cart is empty, while an order is on its way, and until the widget gives a token.
+    submit.disabled = sending || items.length === 0 || !token;
+    showCheck();
     const atMax = count() >= ORDER_MAX;
     for (const p of products) {
       const q = cart.get(p.id) || 0;
@@ -313,43 +318,131 @@ card:
     loadCheck();
   }
 
-  // Loaded only once there is something to order. A token is good once and for five minutes; the widget
-  // gets a fresh one on its own when one expires, and after reset().
+  // Cloudflare Turnstile, as Cloudflare's own guide for a form has it (2026-12-02, the pattern Road Sign Math
+  // shipped that day; until then the widget hid itself unless it wanted a click, and a press waited up to
+  // 15 seconds for a token, then said the check wasn't done):
+  //
+  // - The widget is always shown (`appearance: "always"`, Cloudflare's default), managed, as wide as the
+  //   panel, so a buyer sees it working, asking or failing instead of nothing.
+  // - Place order follows the widget, not a clock: it is held until the widget gives a token, with
+  //   CHECKING under the widget (ASKING while a checkbox shows), and a press then sends at once. A token
+  //   that expires holds it again until the widget's own refresh. No timer ever sends an order without one.
+  // - A check that can't run is said under the widget before any press, and the button stays held, since
+  //   the service would only refuse the order: BROKEN when Cloudflare's script didn't load, came without its
+  //   API or never arrived; UNSUPPORTED when Cloudflare says the browser can't run it; STUCK for an error
+  //   Cloudflare never retries, or no token in GIVE_UP_MS (never while a checkbox shows: that is the buyer's
+  //   to answer). A token that comes later frees the button anyway.
+  // - Any other Cloudflare error is not the end: the widget retries on its own every RETRY_MS and the button
+  //   stays held meanwhile.
+  //
+  // Loaded only once there is something to order. A token is good once and for five minutes.
+  const GIVE_UP_MS = 15000, RETRY_MS = 2000;
+  const CHECK_WORDS = {
+    checking: "Checking your browser…",
+    asking: "Check the box above so we know you’re not a bot.",
+    broken: `Our spam check didn’t load. Reload the page, or email ${EMAIL}.`,
+    unsupported: "This browser can’t run the check that confirms you’re not a bot. Try another browser.",
+    stuck: "The check that confirms you’re not a bot didn’t finish. Reload the page to try again, or try another browser.",
+  };
+  // The codes Cloudflare documents as never retried (Turnstile's client-side error codes).
+  const FINAL_CODES = ["110100", "110110", "110200", "200100", "400020", "400021", "400070"];
+  const BROKEN = ["script-blocked", "script-empty", "loading-timeout"];
+  // The reason order.stopped counts, by why the check can't run.
+  const stopWord = (why) => (BROKEN.includes(why) ? "check-broken"
+    : why === "unsupported" ? "check-unsupported"
+    : why.indexOf("final:") === 0 ? "check-error" : "check-wait");
+
+  // The line under the widget, and the count of a buyer the check holds for good.
+  function showCheck() {
+    const line = $("order-check-hint");
+    let text = "", kind = "";
+    if (checkStarted) {
+      if (token) text = "";
+      else if (!stuck) text = asking ? CHECK_WORDS.asking : CHECK_WORDS.checking;
+      else {
+        kind = "stop";
+        text = BROKEN.includes(stuck) ? CHECK_WORDS.broken : stuck === "unsupported" ? CHECK_WORDS.unsupported : CHECK_WORDS.stuck;
+      }
+    }
+    if (line.textContent !== text) line.textContent = text;
+    if (kind) line.dataset.kind = kind; else delete line.dataset.kind;
+    if (stuck && !token && !stopCounted && count() > 0 && !form.hidden) { stopCounted = true; countStop(stopWord(stuck)); }
+  }
+
+  const stopCheck = (why) => { token = ""; stuck = why; refresh(); };
+  const armGiveUp = () => { if (giveUpTimer) clearTimeout(giveUpTimer); giveUpTimer = setTimeout(giveUp, GIVE_UP_MS); };
+  // Nothing in GIVE_UP_MS: said, unless a checkbox is showing (then asked again later).
+  function giveUp() {
+    giveUpTimer = 0;
+    if (token || stuck || form.hidden) return;
+    if (asking) return armGiveUp();
+    stopCheck(lastError || (loaded ? "solving-timeout" : "loading-timeout"));
+  }
+
   function loadCheck() {
     window.onOrderCheck = () => {
-      // The box itself is empty (hidden) until Turnstile fills it, so measure the panel it sits in.
+      loaded = true;
+      if (!window.turnstile || typeof window.turnstile.render !== "function") return stopCheck("script-empty");
+      // Measure the panel the box sits in: the box is empty until Turnstile fills it.
       const panel = $("order-check").parentElement, pad = getComputedStyle(panel);
       const room = panel.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
-      // interaction-only shows the box only when Turnstile wants a click, so say what it is for.
-      const hint = (text) => { $("order-check-hint").textContent = text; };
-      check = turnstile.render("#order-check", {
-        sitekey: CHECK_KEY,
-        action: "order",
-        appearance: "interaction-only",
-        theme: "light",
-        // The flexible widget is 300px at least, wider than the panel on a 320px phone.
-        size: room < 300 ? "compact" : "flexible",
-        "before-interactive-callback": () => { hint("Check the box above so we know you’re not a bot."); },
-        callback: (t) => { token = t; hint(""); },
-        "expired-callback": () => { token = ""; },
-        "error-callback": () => { token = ""; hint(""); },
-      });
+      try {
+        check = turnstile.render("#order-check", {
+          sitekey: CHECK_KEY,
+          action: "order",
+          appearance: "always",
+          theme: "light",
+          // The flexible widget is 300px at least, wider than the panel on a 320px phone.
+          size: room < 300 ? "compact" : "flexible",
+          "refresh-expired": "auto",
+          retry: "auto",
+          "retry-interval": RETRY_MS,
+          callback: (t) => { token = t; spent = false; stuck = ""; lastError = ""; asking = false; refresh(); },
+          "expired-callback": () => { token = ""; refresh(); armGiveUp(); },
+          "before-interactive-callback": () => { asking = true; refresh(); },
+          "after-interactive-callback": () => { asking = false; refresh(); },
+          "unsupported-callback": () => { stopCheck("unsupported"); },
+          "error-callback": (code) => {
+            token = "";
+            asking = false;
+            const clean = String(code || "").replace(/[^a-z0-9]/gi, "").slice(0, 12) || "unknown";
+            lastError = "error:" + clean;
+            if (FINAL_CODES.includes(clean)) stuck = "final:" + clean;
+            refresh();
+            // Falsy, as Cloudflare's retry example: Turnstile goes on retrying by itself.
+            return false;
+          },
+        });
+      } catch (e) {
+        stopCheck("script-empty");
+      }
     };
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onOrderCheck";
     script.async = true;
-    script.onerror = () => { checkBroken = true; };
+    script.onerror = () => { stopCheck("script-blocked"); };
+    checkStarted = true;
+    armGiveUp();
     document.head.append(script);
+    refresh();
   }
 
-  async function checkToken() {
-    for (let i = 0; i < 60 && !token && !checkBroken; i++) await sleep(250);
-    return token;
-  }
-
-  function resetCheck() {
+  // A press takes the token: it is good once, so no later press may send it again.
+  function takeToken() {
+    const proof = token;
     token = "";
-    if (check !== null) turnstile.reset(check);
+    spent = true;
+    return proof;
+  }
+
+  // After any answer but success, ask the widget for a fresh token; Place order is held until it comes.
+  function renewCheck() {
+    if (!spent) return;
+    spent = false;
+    if (check === null) return;
+    try { turnstile.reset(check); } catch (e) { /* the widget is gone; the line says so once the wait ends */ }
+    armGiveUp();
+    refresh();
   }
 
   // Once an order is in, the widget goes. Left on the done screen it kept solving a fresh token every five
@@ -357,18 +450,23 @@ card:
   // second order; a path that did would have to call loadCheck again first.
   function removeCheck() {
     token = "";
+    spent = false;
+    checkStarted = false;
+    if (giveUpTimer) clearTimeout(giveUpTimer);
+    giveUpTimer = 0;
     if (check === null) return;
     try { turnstile.remove(check); } catch (e) { /* already gone */ }
     check = null;
   }
 
-  // Counts a buyer the page itself stopped before sending, so we can see whether the check turns real people
-  // away. The reason only, nothing about the buyer. Tinylytics may be blocked or still loading: never matters.
-  const countStop = (reason) => {
+  // Counts a buyer with something in the cart whom the check holds for good, so we can see whether it turns
+  // real people away. Once a page, the reason only, nothing about the buyer. Tinylytics may be blocked or
+  // still loading: never matters.
+  function countStop(reason) {
     try {
       if (window.tinylytics && typeof window.tinylytics.event === "function") window.tinylytics.event("order.stopped", reason);
     } catch (e) { /* analytics never gets in the way of an order */ }
-  };
+  }
 
   // A retry with the same answers keeps its id, so the service can't take the order twice. Changed
   // answers are a new order.
@@ -428,13 +526,16 @@ card:
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (sending) return;
+    // Held means held, for a press of Return too: no order goes without a token (the line under the
+    // widget already says why there is none).
+    if (sending || !token) return;
     // Nothing a buyer presses should fail silently. A resend keeps its request id, so it can't double up.
     placeOrder().catch(() => {
       sending = false;
       submit.textContent = "Place order";
       $("order-done").hidden = true;
       form.hidden = false;
+      renewCheck();
       refresh();
       sayError(`Something went wrong on our end. Press Place order again: it won’t double up. Or email ${EMAIL}.`);
     });
@@ -468,23 +569,17 @@ card:
     sending = true;
     refresh();
     submit.textContent = "Placing your order…";
-    // The token rides along but isn't one of the answers, so a fresh token keeps the same order.
-    const proof = await checkToken();
-    const { response, data } = proof
-      ? await send(JSON.stringify({ ...answers, requestId, turnstile: proof }))
-      : { response: null, data: { error: "no-check" } };
+    // The token rides along but isn't one of the answers, so a fresh token keeps the same order. The press
+    // takes it (the button is held without one), and send's own retries carry the same body: the service
+    // lets a request id whose token passed through again for 15 minutes without asking Cloudflare.
+    const proof = takeToken();
+    const { response, data } = await send(JSON.stringify({ ...answers, requestId, turnstile: proof }));
     sending = false;
     submit.textContent = "Place order";
     refresh();
 
     if (response && response.ok && data.ok) return showDone(answers, items, data.total);
-    if (proof) resetCheck();
-    if (data.error === "no-check") {
-      countStop(checkBroken ? "check-broken" : "check-wait");
-      return sayError(checkBroken
-        ? `Our spam check didn’t load. Reload the page, or email ${EMAIL}.`
-        : "Our spam check isn’t done yet. If a box shows above the button, check it, then press Place order again.");
-    }
+    renewCheck();
     if (data.error === "turnstile") return sayError("Our spam check didn’t go through. Wait a moment, then press Place order again.");
     if (data.open === false) return closed(data.window);
     if (response && response.status === 409 && data.short) {
