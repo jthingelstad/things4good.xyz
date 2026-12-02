@@ -370,11 +370,13 @@ card:
   }
 
   const stopCheck = (why) => { token = ""; stuck = why; refresh(); };
-  const armGiveUp = () => { if (giveUpTimer) clearTimeout(giveUpTimer); giveUpTimer = setTimeout(giveUp, GIVE_UP_MS); };
+  const stopGiveUp = () => { if (giveUpTimer) clearTimeout(giveUpTimer); giveUpTimer = 0; };
+  const armGiveUp = () => { stopGiveUp(); giveUpTimer = setTimeout(giveUp, GIVE_UP_MS); };
   // Nothing in GIVE_UP_MS: said, unless a checkbox is showing (then asked again later).
   function giveUp() {
     giveUpTimer = 0;
-    if (token || stuck || form.hidden) return;
+    // A token that came and went with a press is not a check that failed: renewCheck starts the next wait.
+    if (token || spent || stuck || form.hidden) return;
     if (asking) return armGiveUp();
     stopCheck(lastError || (loaded ? "solving-timeout" : "loading-timeout"));
   }
@@ -397,7 +399,8 @@ card:
           "refresh-expired": "auto",
           retry: "auto",
           "retry-interval": RETRY_MS,
-          callback: (t) => { token = t; spent = false; stuck = ""; lastError = ""; asking = false; refresh(); },
+          // The wait ends with the token, so no clock runs out over an order that is being sent.
+          callback: (t) => { token = t; spent = false; stuck = ""; lastError = ""; asking = false; stopGiveUp(); refresh(); },
           "expired-callback": () => { token = ""; refresh(); armGiveUp(); },
           // A checkbox means the check can go on, whatever was said before: ask for it, and keep watching.
           "before-interactive-callback": () => { asking = true; stuck = ""; armGiveUp(); refresh(); },
@@ -409,6 +412,9 @@ card:
             const clean = String(code || "").replace(/[^a-z0-9]/gi, "").slice(0, 12) || "unknown";
             lastError = "error:" + clean;
             if (FINAL_CODES.includes(clean)) stuck = "final:" + clean;
+            // A retry after a token had come gets a wait of its own; a clock that is running is left alone,
+            // so errors that keep coming cannot push the end away.
+            else if (!giveUpTimer && !stuck && !spent) armGiveUp();
             refresh();
             // Falsy, as Cloudflare's retry example: Turnstile goes on retrying by itself.
             return false;
@@ -453,8 +459,7 @@ card:
     token = "";
     spent = false;
     checkStarted = false;
-    if (giveUpTimer) clearTimeout(giveUpTimer);
-    giveUpTimer = 0;
+    stopGiveUp();
     if (check === null) return;
     try { turnstile.remove(check); } catch (e) { /* already gone */ }
     check = null;
