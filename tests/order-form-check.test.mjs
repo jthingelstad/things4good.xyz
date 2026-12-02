@@ -34,6 +34,12 @@ test('a check that cannot run is said before any press, in the form’s words', 
   assert.match(page, /if \(asking\) return armGiveUp\(\);/, 'never gives up while a checkbox shows');
 });
 
+test('the wait ends with the token: no clock runs out over an order that is being sent', () => {
+  assert.match(page, /callback: \(t\) => \{[^\n]*stopGiveUp\(\); refresh\(\); \},/, 'a token stops the clock');
+  assert.match(page, /if \(token \|\| spent \|\| stuck \|\| form\.hidden\) return;/, 'a spent token is not a failed check');
+  assert.match(page, /else if \(!giveUpTimer && !stuck && !spent\) armGiveUp\(\);/, 'an error starts a wait only when none runs');
+});
+
 test('a press spends its token, and anything but success asks the widget for a new one', () => {
   assert.match(page, /const proof = takeToken\(\);/);
   assert.match(page, /renewCheck\(\);\n    if \(data\.error/);
