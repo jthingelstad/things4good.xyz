@@ -543,6 +543,18 @@ S.checkExpires = { checkScript: fakeCheck("give(0); setTimeout(() => o['expired-
   x.eq('sent the refreshed token', x.orders()[0]?.json?.turnstile, 'fake-refreshed');
 } };
 
+// A checkbox that comes after the page said the check didn't finish replaces that error with the ask.
+S.checkLateBox = { checkScript: fakeCheck("setTimeout(() => o['error-callback']('600010'), 0); setTimeout(() => o['before-interactive-callback'](), 16000); setTimeout(() => o.callback('fake-late'), 18000)"), order: [ok({ ok: true, total: 25 })], async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.fill();
+  x.eq('said after 15 s', await x.waitLine(LINE.stuck, 20000), LINE.stuck);
+  x.eq('a late checkbox replaces the error', await x.waitLine(HINT, 5000), HINT);
+  x.eq('no longer styled as an error', await x.kind(), '');
+  x.expect('free once the box gives a token', await x.waitFree(5000), 'held');
+  await page.click('#order-submit');
+  x.expect('done', await x.waitDone(), await x.errorText());
+  x.eq('sent the token', x.orders()[0]?.json?.turnstile, 'fake-late');
+} };
+
 // One press, one order, and a spent token is never sent again: a fixable mistake spends nothing, an
 // answer that isn't success asks the widget for a new token, and the button waits for it.
 S.tokenOnce = { checkScript: fakeCheck('give(0)'), order: [{ status: 409, body: { error: 'short', short: [{ id: ID.wwXL, name: 'Winter Wonderland XL', left: 0 }] } }, ok({ ok: true, total: 25 })], async run(x, page) {

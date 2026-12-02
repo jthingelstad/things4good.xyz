@@ -399,7 +399,8 @@ card:
           "retry-interval": RETRY_MS,
           callback: (t) => { token = t; spent = false; stuck = ""; lastError = ""; asking = false; refresh(); },
           "expired-callback": () => { token = ""; refresh(); armGiveUp(); },
-          "before-interactive-callback": () => { asking = true; refresh(); },
+          // A checkbox means the check can go on, whatever was said before: ask for it, and keep watching.
+          "before-interactive-callback": () => { asking = true; stuck = ""; armGiveUp(); refresh(); },
           "after-interactive-callback": () => { asking = false; refresh(); },
           "unsupported-callback": () => { stopCheck("unsupported"); },
           "error-callback": (code) => {
