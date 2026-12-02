@@ -125,10 +125,22 @@ function tools(page, scn, t) {
   const boxShows = () => page.waitForFunction(() => document.getElementById('order-check').getBoundingClientRect().height > 30, null, { timeout: 20000 }).then(() => true, () => false);
   const hint = () => page.evaluate(() => { const h = document.getElementById('order-check-hint'); return h.getBoundingClientRect().height ? h.textContent : ''; });
   const waitHint = async () => { await page.waitForFunction(() => document.getElementById('order-check-hint').textContent, null, { timeout: 20000 }).catch(() => {}); return hint(); };
+  // Place order is held (disabled), and the line under the widget, as a buyer sees them.
+  const held = () => page.isDisabled('#order-submit');
+  const kind = () => page.evaluate(() => document.getElementById('order-check-hint').dataset.kind || '');
+  const waitLine = async (want, timeout = 25000) => { await page.waitForFunction((w) => document.getElementById('order-check-hint').textContent === w, want, { timeout }).catch(() => {}); return hint(); };
+  // The checkbox sits about 25px in and 30px down in the always-shown widget (above Cloudflare's test banner).
+  const clickBox = async () => {
+    await page.$eval('#order-check', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await sleep(300);
+    const b = await page.$eval('#order-check', (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top }; });
+    await page.mouse.click(b.x + 25, b.y + 30);
+  };
+  const waitFree = (timeout = 20000) => page.waitForSelector('#order-submit:not([disabled])', { timeout }).then(() => true, () => false);
   const expect = (name, cond, detail) => t.checks.push({ name, ok: !!cond, detail: cond ? undefined : detail });
   const eq = (name, got, want) => expect(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
   const remark = (s) => t.notes.push(s);
-  return { more, less, ready, fill, errorText, waitError, waitDone, doneInfo, qty, note, moreDisabled, total, tokenReady, boxShows, hint, waitHint, expect, eq, remark, orders: () => scn.log.order };
+  return { more, less, ready, fill, errorText, waitError, waitDone, doneInfo, qty, note, moreDisabled, total, tokenReady, boxShows, hint, waitHint, held, kind, waitLine, waitFree, clickBox, expect, eq, remark, orders: () => scn.log.order };
 }
 
 // Tinylytics stays off the page in these tests; this stands in for its event call and records what it got.
@@ -138,17 +150,38 @@ const stops = (page) => page.evaluate(() => window.__events || []);
 const causeName = (g) => CAUSES.find((c) => c.grist === g).name;
 const ALL = CAUSES.map((c) => c.grist);
 const HINT = 'Check the box above so we know you’re not a bot.';
+// The line under the widget (order.njk's CHECK_WORDS).
+const LINE = {
+  checking: 'Checking your browser…',
+  asking: HINT,
+  broken: `Our spam check didn’t load. Reload the page, or email ${EMAIL}.`,
+  unsupported: 'This browser can’t run the check that confirms you’re not a bot. Try another browser.',
+  stuck: 'The check that confirms you’re not a bot didn’t finish. Reload the page to try again, or try another browser.',
+};
+// A stand-in for Cloudflare's api.js, for what the test keys can't force (no API, an unsupported browser, an
+// error Cloudflare never retries, a retry that succeeds, an expiry). `render` gets the page's options as `o`.
+// reset() asks again: each new token is `fake-<n>`, so a test can tell a fresh token from a spent one.
+const fakeCheck = (render) => `(() => {
+  let n = 0, o;
+  const give = (ms) => setTimeout(() => o.callback('fake-' + (++n)), ms);
+  window.__resets = 0;
+  window.turnstile = {
+    render: (el, given) => { o = given; window.__options = given; ${render}; return 'w1'; },
+    reset: () => { window.__resets++; give(400); },
+    remove: () => {},
+  };
+  setTimeout(() => window.onOrderCheck(), 0);
+})();`;
 const MSG = {
   allCauses: 'It’s divided evenly across this year’s causes.',
   nextPreorder: 'Pick them up anytime during the sale. Jamie will email you the details.',
   nextSps: 'Jamie will get them to you at work.',
   nextAfter: 'Jamie will email you the pickup details.',
   wrong: `Something went wrong on our end. Press Place order again: it won’t double up. Or email ${EMAIL}.`,
-  notYet: 'Our spam check isn’t done yet. If a box shows above the button, check it, then press Place order again.',
 };
 
 // ---- scenarios ---------------------------------------------------------------------------------
-// Each one: { stock, order, key, block, init, causes, layout, run(x, page, t) }. `layout` ones also run
+// Each one: { stock, order, key, block, checkScript, init, causes, layout, run(x, page, t) }. `layout` ones also run
 // on the extra sizes. `causes` ones need this year's four causes in causes.json.
 const S = {};
 
@@ -158,7 +191,8 @@ S.happy = { order: [ok({ ok: true, total: 110 })], async run(x, page) {
   x.eq('groups in order', groups, ['Candles', 'XL candles', 'Candle lids', 'Maker Night']);
   x.eq('17 rows', (await page.$$('.order-row')).length, 17);
   x.expect('art drawn for scents', (await page.$$eval('.order-art img', (i) => i.length)) >= 12, 'few images');
-  x.expect('submit disabled while empty', await page.isDisabled('#order-submit'), 'enabled');
+  x.expect('submit disabled while empty', await x.held(), 'enabled');
+  x.expect('the widget is shown', await x.boxShows(), 'no visible widget');
   await x.more(ID.trueNorth, 2); await x.more(ID.wwXL); await x.more(ID.lid);
   x.eq('total', await x.total(), '$110');
   x.eq('summary', await page.$$eval('#order-summary li', (l) => l.map((e) => e.textContent)), ['2 × True North$50', '1 × Candle Lid$10', '1 × Winter Wonderland XL$50']);
@@ -167,7 +201,8 @@ S.happy = { order: [ok({ ok: true, total: 110 })], async run(x, page) {
   await page.fill('textarea[name=note]', 'Gift for "Mom" 🎁\nThanks — really!');
   if (CAUSES.length) x.expect('all causes checked at start', await page.$$eval('input[name=causes]', (b, n) => b.length === n && b.every((e) => e.checked), CAUSES.length), 'not all checked');
   x.expect('turnstile token arrives', await x.tokenReady(), 'no token in 20 s');
-  x.eq('no check-the-box hint when no box shows', await x.hint(), '');
+  x.eq('no line under the widget once it has a token', await x.hint(), '');
+  x.expect('free once there is a token and a cart', !(await x.held()), 'still held');
   await page.click('#order-submit');
   x.expect('done screen', await x.waitDone(), `no done; error: ${await x.errorText()}`);
   const o = x.orders();
@@ -316,7 +351,8 @@ S.offline = { order: [{ abort: true }, { abort: true }, { abort: true }, { abort
   await page.click('#order-submit');
   x.eq('message after 4 dropped tries', await x.waitError(30000), MSG.wrong);
   x.eq('four tries', x.orders().length, 4);
-  x.expect('button back to Place order', (await page.textContent('#order-submit')) === 'Place order' && !(await page.isDisabled('#order-submit')), await page.textContent('#order-submit'));
+  x.eq('button back to Place order', await page.textContent('#order-submit'), 'Place order');
+  x.expect('free again once the widget gives a fresh token', await x.waitFree(), 'still held');
   await page.click('#order-submit');
   x.expect('done on the retry', await x.waitDone(), await x.errorText());
   const o = x.orders();
@@ -423,21 +459,121 @@ S.afterWindow = { stock: stockOf((s) => { s.window = 'after'; for (const p of s.
   x.eq('after-window pickup words', (await x.doneInfo()).next, MSG.nextAfter);
 } };
 
+// A check that can't run is said under the widget before any press, and Place order stays held.
 S.turnstileBlocked = { block: /challenges\.cloudflare\.com/, init: COUNT_STOPS, order: [ok({ ok: true })], async run(x, page) {
-  await x.ready(); await x.more(ID.apple); await x.fill();
-  await page.click('#order-submit');
-  x.eq('message', await x.waitError(5000), `Our spam check didn’t load. Reload the page, or email ${EMAIL}.`);
+  await x.ready();
+  x.eq('said before anything is in the cart', await x.waitLine(LINE.broken, 5000), LINE.broken);
+  x.eq('said as an error', await x.kind(), 'stop');
+  x.eq('not counted with an empty cart', await stops(page), []);
+  await x.more(ID.apple); await x.fill();
+  x.expect('held with a full order', await x.held(), 'enabled');
+  await page.click('#order-submit', { force: true });
+  await page.focus('input[name=mobile]'); await page.keyboard.press('Enter');
+  await sleep(500);
   x.eq('nothing sent', x.orders().length, 0);
-  x.eq('counted as stopped: check broken', await stops(page), [['order.stopped', 'check-broken']]);
-  x.eq('button back', await page.textContent('#order-submit'), 'Place order');
+  x.eq('no message from a press', await x.errorText(), '');
+  x.eq('counted once as stopped: check broken', await stops(page), [['order.stopped', 'check-broken']]);
 } };
 
+// The 2x key fails every time. The page keeps the button held while the widget retries, then says so.
 S.turnstileFails = { key: 'fail', init: COUNT_STOPS, order: [ok({ ok: true })], async run(x, page) {
   await x.ready(); await x.more(ID.apple); await x.fill();
-  await page.click('#order-submit');
-  x.eq('message after 15 s', await x.waitError(25000), MSG.notYet);
+  x.eq('checking while the widget tries', await x.hint(), LINE.checking);
+  x.expect('held', await x.held(), 'enabled');
+  x.eq('said after 15 s', await x.waitLine(LINE.stuck, 25000), LINE.stuck);
+  x.expect('still held', await x.held(), 'enabled');
   x.eq('nothing sent', x.orders().length, 0);
-  x.eq('counted as stopped: no token in the wait', await stops(page), [['order.stopped', 'check-wait']]);
+  const counted = await stops(page);
+  x.expect('counted as stopped: check-wait (or check-error for a final code)', counted.length === 1 && /^check-(wait|error)$/.test(counted[0][1]), counted);
+  x.remark(`fail key counted ${JSON.stringify(counted)}`);
+} };
+
+S.checkNoApi = { checkScript: 'setTimeout(() => window.onOrderCheck(), 0);', init: COUNT_STOPS, async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.fill();
+  x.eq('script without its API: said at once', await x.waitLine(LINE.broken, 5000), LINE.broken);
+  x.expect('held', await x.held(), 'enabled');
+  x.eq('counted check-broken', await stops(page), [['order.stopped', 'check-broken']]);
+} };
+
+S.checkNeverArrives = { checkScript: '', init: COUNT_STOPS, async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.fill();
+  x.eq('checking at first', await x.hint(), LINE.checking);
+  x.eq('script that never calls back: said after 15 s', await x.waitLine(LINE.broken, 25000), LINE.broken);
+  x.eq('counted check-broken', await stops(page), [['order.stopped', 'check-broken']]);
+} };
+
+S.checkUnsupported = { checkScript: fakeCheck("setTimeout(() => o['unsupported-callback'](), 0)"), init: COUNT_STOPS, async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.fill();
+  x.eq('said', await x.waitLine(LINE.unsupported, 5000), LINE.unsupported);
+  x.expect('held', await x.held(), 'enabled');
+  x.eq('counted check-unsupported', await stops(page), [['order.stopped', 'check-unsupported']]);
+} };
+
+S.checkFinalError = { checkScript: fakeCheck("setTimeout(() => o['error-callback']('110200'), 0)"), init: COUNT_STOPS, async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.fill();
+  x.eq('an error Cloudflare never retries is said at once', await x.waitLine(LINE.stuck, 5000), LINE.stuck);
+  x.expect('held', await x.held(), 'enabled');
+  x.eq('counted check-error', await stops(page), [['order.stopped', 'check-error']]);
+} };
+
+S.checkRetry = { checkScript: fakeCheck("setTimeout(() => o['error-callback']('600010'), 0); give(3000)"), init: COUNT_STOPS, order: [ok({ ok: true, total: 25 })], async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.fill();
+  const o = await page.evaluate(() => ({ appearance: window.__options.appearance, retry: window.__options.retry, interval: window.__options['retry-interval'], refresh: window.__options['refresh-expired'], action: window.__options.action }));
+  x.eq('always shown, managed retries, action order', o, { appearance: 'always', retry: 'auto', interval: 2000, refresh: 'auto', action: 'order' });
+  await sleep(500);
+  x.eq('a retryable error keeps checking', await x.hint(), LINE.checking);
+  x.expect('held while it retries', await x.held(), 'enabled');
+  x.expect('free when the retry brings a token', await x.waitFree(10000), 'still held');
+  x.eq('line clears', await x.hint(), '');
+  await page.click('#order-submit');
+  x.expect('done', await x.waitDone(), await x.errorText());
+  x.eq('sent the token', x.orders()[0]?.json?.turnstile, 'fake-1');
+  x.eq('nothing counted', await stops(page), []);
+} };
+
+S.checkExpires = { checkScript: fakeCheck("give(0); setTimeout(() => o['expired-callback'](), 1500); setTimeout(() => o.callback('fake-refreshed'), 4000)"), order: [ok({ ok: true, total: 25 })], async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.fill();
+  x.expect('free with the first token', await x.waitFree(5000), 'held');
+  await page.waitForSelector('#order-submit[disabled]', { timeout: 5000 }).catch(() => {});
+  x.expect('held again once it expires', await x.held(), 'enabled');
+  x.eq('checking again', await x.hint(), LINE.checking);
+  x.expect('free after the refresh', await x.waitFree(8000), 'held');
+  await page.click('#order-submit');
+  x.expect('done', await x.waitDone(), await x.errorText());
+  x.eq('sent the refreshed token', x.orders()[0]?.json?.turnstile, 'fake-refreshed');
+} };
+
+// One press, one order, and a spent token is never sent again: a fixable mistake spends nothing, an
+// answer that isn't success asks the widget for a new token, and the button waits for it.
+S.tokenOnce = { checkScript: fakeCheck('give(0)'), order: [{ status: 409, body: { error: 'short', short: [{ id: ID.wwXL, name: 'Winter Wonderland XL', left: 0 }] } }, ok({ ok: true, total: 25 })], async run(x, page) {
+  await x.ready(); await x.more(ID.apple); await x.more(ID.wwXL); await x.fill({ name: '' });
+  x.expect('free', await x.waitFree(5000), 'held');
+  await page.click('#order-submit');
+  x.eq('a missing name is said', await x.waitError(3000), 'We need your name.');
+  x.expect('and spends no token: still free', !(await x.held()), 'held');
+  await page.fill('input[name=name]', 'Testy');
+  await page.click('#order-submit');
+  await x.waitError();
+  x.expect('held after the 409 until a new token', await x.held(), 'enabled');
+  x.eq('the widget was asked again', await page.evaluate(() => window.__resets), 1);
+  x.expect('free with the new token', await x.waitFree(5000), 'held');
+  await page.click('#order-submit');
+  x.expect('done', await x.waitDone(), await x.errorText());
+  x.eq('each try a fresh token', x.orders().map((o) => o.json?.turnstile), ['fake-1', 'fake-2']);
+} };
+
+// The cart's hold and the check's hold combine: either one holds the button.
+S.holdsCombine = { checkScript: fakeCheck('give(0)'), async run(x, page) {
+  await x.ready();
+  await page.waitForFunction(() => document.getElementById('order-check-hint').textContent === '', null, { timeout: 5000 }).catch(() => {});
+  x.expect('token, empty cart: held', await x.held(), 'enabled');
+  await x.more(ID.apple);
+  x.expect('token and a cart: free', !(await x.held()), 'held');
+  await x.less(ID.apple);
+  x.expect('cart emptied: held again', await x.held(), 'enabled');
+  await x.more(ID.apple);
+  await page.evaluate(() => window.__options['expired-callback']());
+  x.expect('cart but the token expired: held', await x.held(), 'enabled');
 } };
 
 S.doubleClick = { order: [{ status: 200, body: { ok: true, total: 25 }, delay: 1500 }], async run(x, page) {
@@ -466,6 +602,8 @@ S.keyboard = { causes: true, desktop: true, order: [ok({ ok: true, total: 50 })]
   x.eq('tab reaches the first cause', await page.evaluate(() => document.activeElement.name), 'causes');
   await page.keyboard.press(' ');
   x.eq('space unchecks it', await page.evaluate(() => document.querySelector('input[name=causes]').checked), false);
+  // Place order waits for the widget's token; Enter on it then sends.
+  x.expect('free once the widget has a token', await x.waitFree(), 'held');
   await page.focus('#order-submit'); await page.keyboard.press('Enter');
   x.expect('done', await x.waitDone(), await x.errorText());
   x.eq('sent', [x.orders()[0]?.json?.fulfillment, x.orders()[0]?.json?.causes?.length], ['SPS delivery', 3]);
@@ -527,7 +665,7 @@ S.layout = { layout: true, order: [ok({ ok: true, total: 110 })], async run(x, p
   x.expect('nothing in the form past the edge', m.sticking.length === 0, m.sticking.join('; '));
   x.expect('inputs at 16px or more (no iOS zoom)', m.minInputFont >= 16, m.minInputFont);
   x.expect('+/− at least 32 px', m.minTap >= 32, m.minTap);
-  x.expect('pass key keeps the widget and its hint hidden', m.checkH < 5 && m.hintH === 0, [m.checkH, m.hintH]);
+  x.expect('the widget shows, and no line under it once it has a token', m.checkH > 30 && m.hintH === 0, [m.checkH, m.hintH]);
   x.remark(`width ${m.W}, panel ${m.panel}, products ${m.products}, smallest button ${m.minTap}`);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${t.label}-form.png`), fullPage: true });
   await x.fill(); await page.click('#order-submit');
@@ -555,26 +693,30 @@ S.humanClick = { key: 'interactive', order: [ok({ ok: true, total: 25 })], async
   await x.ready(); await x.more(ID.apple); await x.fill();
   x.expect('box shows', await x.boxShows(), 'no widget');
   x.eq('hint shows before Place order is pressed', await x.waitHint(), HINT);
-  await page.click('#order-submit');
-  x.eq('message while the box waits', await x.waitError(25000), MSG.notYet);
-  const b = await page.$eval('#order-check', (e) => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, h: r.height }; });
-  await page.mouse.click(b.x + 30, b.y + b.h / 2);
+  x.expect('held while the box waits', await x.held(), 'enabled');
+  await x.clickBox();
   x.expect('token after the click', await x.tokenReady(), 'no token after clicking the box');
   x.eq('hint clears once the box is checked', await x.hint(), '');
+  x.expect('free once the box is checked', !(await x.held()), 'held');
   await page.click('#order-submit');
   x.expect('done after checking the box', await x.waitDone(), await x.errorText());
   x.eq('sent with the token', x.orders()[0]?.json?.turnstile, 'XXXX.DUMMY.TOKEN.XXXX');
 } };
 
-S.clickWhileWaiting = { key: 'interactive', order: [ok({ ok: true, total: 25 })], async run(x, page) {
-  // A buyer who presses Place order first and then checks the box within 15 s: the order goes on its own.
+S.boxNeverGivesUp = { key: 'interactive', init: COUNT_STOPS, order: [ok({ ok: true, total: 25 })], async run(x, page) {
+  // A checkbox is the buyer's to answer: the page never calls it stuck, and no press sends without a token.
   await x.ready(); await x.more(ID.apple); await x.fill();
   await x.boxShows();
+  await page.click('#order-submit', { force: true });
+  await page.focus('input[name=mobile]'); await page.keyboard.press('Enter');
+  await sleep(17000);
+  x.eq('nothing sent', x.orders().length, 0);
+  x.eq('still asking after 15 s', await x.hint(), HINT);
+  x.eq('nothing counted', await stops(page), []);
+  await x.clickBox();
+  x.expect('free after the click', await x.waitFree(), 'held');
   await page.click('#order-submit');
-  await sleep(2000);
-  const b = await page.$eval('#order-check', (e) => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, h: r.height }; });
-  await page.mouse.click(b.x + 30, b.y + b.h / 2);
-  x.expect('order goes through without a second press', await x.waitDone(20000), await x.errorText());
+  x.expect('done', await x.waitDone(), await x.errorText());
 } };
 
 // ---- engines ------------------------------------------------------------------------------------
@@ -622,6 +764,7 @@ async function runOne(browser, eng, name, label) {
     if (u.startsWith(BASE) || !/^https?:/.test(u)) return route.continue();
     const host = new URL(u).host;
     if (sc.block && sc.block.test(u)) return route.abort();
+    if (sc.checkScript !== undefined && /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: sc.checkScript });
     if (/(^|\.)cloudflare\.com$|fonts\.(googleapis|gstatic)\.com$/.test(host)) return route.continue();
     if (host !== 'tinylytics.app') t.external.add(host);
     return route.abort();
