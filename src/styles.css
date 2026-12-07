@@ -733,6 +733,8 @@ em.it { font-style: italic; }
 .candle-kudos:focus-visible { outline: 2px solid var(--marigold); outline-offset: 2px; }
 .candle-kudos.did_select { cursor: default; border-color: #EFCD9A; background: var(--marigold-t); color: var(--marigold-d); }
 .candle-kudos.did_select::before { background: var(--marigold); }
+/* No count until the first candle: a zero is not shown (Jamie, 2026-12-07). */
+.candle-kudos.unlit { font-size: 0; gap: 0; padding: 0 11px; }
 .est { font-style: italic; }
 .empty { text-align: center; padding: 60px 20px; color: var(--ink-soft); }
 .empty b { font-family: var(--serif); font-size: 1.4rem; color: var(--ink); display: block; margin-bottom: 6px; }

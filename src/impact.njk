@@ -211,7 +211,7 @@ card:
       ${why}
       <div class="imeta">
         <div class="iamt"><b>${fmt(o.amount)}</b> <span>raised</span></div>
-        <button type="button" class="tinylytics_kudos candle-kudos" data-path="/impact/${o.slug}/" title="Light a candle for ${escapeHTML(o.name)}" aria-label="Light a candle for ${escapeHTML(o.name)}">0</button>
+        <button type="button" class="tinylytics_kudos candle-kudos" data-path="/impact/${o.slug}/" title="Light a candle for ${escapeHTML(o.name)}" aria-label="Light a candle for ${escapeHTML(o.name)}"></button>
       </div>
       <a class="go" href="${o.url}" target="_blank" rel="noopener" data-tinylytics-event="nonprofit.visit" data-tinylytics-event-value="${o.slug}">Visit <span class="arr">&rarr;</span></a>
     </article>`;
@@ -223,6 +223,13 @@ card:
     return [o, tpl.content.firstElementChild];
   }));
   grid.append(...CARDS.values());
+
+  // A count shows from 1 up. The embed writes the count into each button,
+  // "0" included, so watch for that and hide a zero.
+  const kudos = grid.querySelectorAll('.candle-kudos');
+  const markZeros = () => kudos.forEach(b => b.classList.toggle('unlit', !Number(b.textContent.trim())));
+  markZeros();
+  new MutationObserver(markZeros).observe(grid, { subtree: true, childList: true, characterData: true });
 
   function apply() {
     let list = ORGS.filter(o => {
