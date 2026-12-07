@@ -103,7 +103,9 @@ To change fundraiser facts you almost always edit `events.json` (or `site.json` 
 
 ### Styling
 
-A single hand-written `src/styles.css` (~480 lines), no preprocessor or utility framework. Design tokens (color names like `--marigold`, `--pine`) are CSS custom properties. Fonts (Newsreader, Hanken Grotesk, Caveat) load from Google Fonts in the `<head>`.
+A single hand-written `src/styles.css`, no preprocessor or utility framework. Design tokens (color names like `--marigold`, `--pine`) are CSS custom properties.
+
+**The jar-label look (Jamie, 2026-12-07, from the design audit).** The whole site is drawn like the candle labels Mazie draws: white stock (`--paper`), black ink (`--ink`), headings, numbers and labels in the labels' typewriter (`--label`: American Typewriter, Courier Prime from Google Fonts where it isn't installed), body text in Hanken Grotesk, flat cards with a hairline and 3 to 4px corners, no shadows, square black buttons. Marigold is the one accent (links, the big totals, the heading's accent words). The makers' colours (marigold, pine, berry, sky) mark only who picked what: the pills and filters on Impact, and pine for markets and events in the charts. The typewriter is set at regular weight; its bold is only the Candles lineup's scent names. Don't bring back the cream paper, Newsreader or the Caveat hand. The print pages (`src/print/`, `_includes/print.njk`) keep their own tokens and were not changed; they're for next fall's tables.
 
 ## Deploy
 
