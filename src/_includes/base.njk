@@ -45,7 +45,7 @@
     {% if site.makerNight %}<a href="/maker-night/"{% if page.url == "/maker-night/" %} aria-current="page"{% endif %}>Maker Night</a>{% endif %}
     <a href="/faq/"{% if page.url == "/faq/" %} aria-current="page"{% endif %}>FAQ</a>
   </nav>
-  <span class="nav-date">{% block navDate %}{{ site.saleDates }}{% endblock %}</span>
+  <span class="nav-date">{% block navDate %}{% if not orders.saleOver %}{{ site.saleDates }}{% endif %}{% endblock %}</span>
   {% block navCta %}{% if orders.open %}<a class="btn btn--primary nav-cta" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="nav">{{ "Preorder" if orders.preorder else "Order candles" }}</a>{% elif orders.saleOn %}<a class="btn btn--primary nav-cta" href="/{{ site.saleYear }}/">Sale this weekend</a>{% else %}<a class="btn btn--primary nav-cta" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="nav" target="_blank" rel="noopener">Get updates</a>{% endif %}{% endblock %}
 </header>
 
@@ -112,11 +112,6 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // reveal on scroll
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 </script>
 {% block scripts %}{% endblock %}
 

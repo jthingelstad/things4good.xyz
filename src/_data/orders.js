@@ -6,6 +6,7 @@
 //   window      preorder | paused | after | closed, as of now
 //   open        preorder or after
 //   saleOn      paused, and the sale isn't over yet (saleEnds)
+//   saleOver    the sale's last day (saleEnds) has passed, whatever the window: the pages stop showing its dates
 //   closesDay   "Sunday, Nov 8", and closesTime "11:59 p.m.", in Central, while open
 //   goldenTicket  Golden Tickets are on the form
 const site = require("./site.json");
@@ -32,6 +33,7 @@ module.exports = async () => {
     after: window === "after",
     paused: window === "paused",
     saleOn: window === "paused" && now < Date.parse(orders.saleEnds),
+    saleOver: Boolean(orders.saleEnds) && now >= Date.parse(orders.saleEnds),
     closes: open ? orders.closes : "",
     closesDay: open ? day(orders.closes) : "",
     closesTime: open ? time(orders.closes) : "",

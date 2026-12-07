@@ -14,9 +14,8 @@ card:
 
 <!-- ============================ HERO ============================ -->
 <section class="section hero" id="hero">
-  <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-grid">
-    <div class="hero-copy reveal">
+    <div class="hero-copy">
       <p class="eyebrow">6th annual fall fundraiser</p>
       <h1 style="margin-top:18px">Hand-poured candles,
         <br /><span class="pine">100% for good.</span></h1>
@@ -28,15 +27,8 @@ card:
       </div>
     </div>
 
-    <div class="hero-art reveal">
-      <div class="tape">
-        <span class="hand">listen for the crackle&hellip;</span>
-        <small>WOODEN WICK · HAND POURED</small>
-      </div>
+    <div class="hero-art">
       <img class="ph" src="/images/candles.jpg" alt="Hand-poured wooden-wick candles" style="object-fit:cover" />
-      <div class="badge" aria-hidden="true">
-        <b>100%</b><span>to charity</span>
-      </div>
     </div>
   </div>
 </section>
@@ -45,11 +37,11 @@ card:
 <section class="section section--ink raised" id="raised">
   <div class="wrap">
     <p class="eyebrow" style="justify-content:center">Since 2021, together we&rsquo;ve raised</p>
-    <div class="big"><span class="pre">$</span><span id="counter" data-target="{{ metrics.grandTotal }}">{{ metrics.grandTotalDisplay }}</span></div>
+    <div class="big"><span class="pre">$</span><span>{{ metrics.grandTotalDisplay }}</span></div>
     <p class="sub">&hellip;and 100% of it went to the non-profits below.</p>
     <div class="statrow">
       {% for stat in metrics.raisedStats %}
-      <div class="stat reveal"><b>{{ stat.value | safe }}</b><span>{{ stat.label | safe }}</span></div>
+      <div class="stat"><b>{{ stat.value | safe }}</b><span>{{ stat.label | safe }}</span></div>
       {% endfor %}
     </div>
   </div>
@@ -58,63 +50,55 @@ card:
 <!-- ========================= IMPACT ========================= -->
 <section class="section section--paper2" id="impact">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">Five years of impact</p>
+    <div class="sec-head">
       <h2 class="t">The good, year by year.</h2>
       <p class="lead">Every fall folks show up and buy candles, and it adds up. Here&rsquo;s how the fundraiser has grown since we started in 2021.</p>
     </div>
 
-    <div class="impact-chart reveal">
+    <div class="impact-chart">
       {% for y in metrics.perYear %}
-      <a class="bar{% if y.isLatest %} now{% endif %}" href="/{{ y.year }}/" data-tinylytics-event="chart.year" data-tinylytics-event-value="{{ y.year }}" aria-label="See the {{ y.year }} sale"><span class="val">${{ y.yearTotalDisplay }}</span><span class="col" style="height:{{ y.barHeightPct }}%;transition-delay:{{ 0.05 + loop.index0 * 0.08 }}s">{% if y.eventsRaised %}<span class="seg seg--event" style="flex:{{ y.eventsRaised }}" title="{{ y.yearEvents[0].name }}: ${{ y.eventsRaisedDisplay }}"></span>{% endif %}<span class="seg seg--candle" style="flex:{{ y.raised }}"></span></span><span class="yr">{{ y.year }}</span></a>
+      <a class="bar{% if y.isLatest %} now{% endif %}" href="/{{ y.year }}/" data-tinylytics-event="chart.year" data-tinylytics-event-value="{{ y.year }}" aria-label="See the {{ y.year }} sale"><span class="val">${{ y.yearTotalDisplay }}</span><span class="col" style="height:{{ y.barHeightPct }}%">{% if y.eventsRaised %}<span class="seg seg--event" style="flex:{{ y.eventsRaised }}" title="{{ y.yearEvents[0].name }}: ${{ y.eventsRaisedDisplay }}"></span>{% endif %}<span class="seg seg--candle" style="flex:{{ y.raised }}"></span></span><span class="yr">{{ y.year }}</span></a>
       {% endfor %}
     </div>
-    <div class="chart-legend reveal">
+    <div class="chart-legend">
       <span class="lg"><i class="sw sw--candle"></i> Candle sale</span>
       <span class="lg"><i class="sw sw--event"></i> Markets &amp; events</span>
     </div>
 
     <div class="impact-foot">
       {% for stat in metrics.footStats %}
-      <div class="istat reveal"><b>{{ stat.value }}</b><span>{{ stat.label }}</span></div>
+      <div class="istat"><b>{{ stat.value }}</b><span>{{ stat.label }}</span></div>
       {% endfor %}
     </div>
 
-    <div class="journal-callout reveal">
-      <div class="journal-head">
-        <div>
-          <p class="eyebrow">From the blog</p>
-          <h3>The story behind the numbers.</h3>
-        </div>
-        <a class="journal-all" href="{{ site.blogUrl }}" target="_blank" rel="noopener">All Things 4 Good posts <span class="arr">&rarr;</span></a>
-      </div>
-      <div class="journal-grid">
-        {% for post in metrics.journalPosts %}
-        <a class="journal-card" href="{{ post.url }}" target="_blank" rel="noopener">
-          <span class="jtype">{{ post.type }} &middot; {{ post.year }}</span>
-          <h4>{{ post.title }}</h4>
-          <p>{{ post.description }}</p>
-          <span class="go">Read post <span class="arr">&rarr;</span></span>
-        </a>
-        {% endfor %}
-      </div>
-    </div>
+    <p class="impact-link">Jamie writes up every sale on the blog. <a href="{{ site.blogUrl }}" target="_blank" rel="noopener">Read the posts &rarr;</a></p>
   </div>
 </section>
 
 <!-- ========================= THE SALE ========================= -->
 <section class="section" id="sale">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">The 2026 sale</p>
+    <div class="sec-head">
+      {% if orders.saleOver %}
+      <h2 class="t">The {{ site.saleYear }} sale is done.</h2>
+      <p class="lead">Thank you to everyone who came by! {% if orders.open %}The candles we have left are online through {{ orders.closesDay }}.{% else %}Sale dates for next fall go to the Candle Fundraiser list first.{% endif %}</p>
+      {% else %}
       <h2 class="t">Mark your calendar.</h2>
       <p class="lead">One weekend and a table full of candles. Stop by, pick your scents and choose where your donation goes.</p>
+      {% endif %}
     </div>
 
     <div class="sale-grid">
-      <div class="when-card reveal">
-        <div class="glow" aria-hidden="true"></div>
-        <p class="eyebrow">Save the dates</p>
+      <div class="when-card">
+        {% if orders.saleOver and orders.open %}
+        <div class="when-big">Online through<br />{{ orders.closesDay }}</div>
+        <p class="when-note">Jamie emails the pickup details after you order.</p>
+        <a class="btn btn--primary" style="margin-top:20px" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-when">Order candles <span class="arr">&rarr;</span></a>
+        {% elif orders.saleOver %}
+        <div class="when-big">See you<br />next fall.</div>
+        <p class="when-note">The sale dates, new scents and preorders go to the Candle Fundraiser list first.</p>
+        <a class="btn btn--primary" style="margin-top:20px" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-when" target="_blank" rel="noopener">Get updates <span class="arr">&rarr;</span></a>
+        {% else %}
         <div class="when-days">
           <div class="when-day">
             <div class="dow">Saturday</div>
@@ -129,9 +113,10 @@ card:
         </div>
         <p class="when-note">Pick up preorders anytime during the sale. Hours and the address come by email: join the Candle Fundraiser list, or <a href="mailto:{{ site.email }}" style="color:var(--marigold);font-weight:700;text-decoration:none">email Jamie</a>.</p>
         <a class="btn btn--primary" style="margin-top:20px" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-when" target="_blank" rel="noopener">Get updates <span class="arr">&rarr;</span></a>
+        {% endif %}
       </div>
 
-      <div class="info-card reveal">
+      <div class="info-card">
         <div class="info-row">
           <div class="k">The candle</div>
           <div class="v">A hand-poured, wooden-wick candle for a <b>$25 donation</b>. It&rsquo;s been the same price every year.</div>
@@ -162,12 +147,11 @@ card:
 {% if site.makerNight %}
 <section class="section" id="maker-night" style="padding-top:0">
   <div class="wrap">
-    <div class="mn-band reveal">
-      <div class="glow" aria-hidden="true"></div>
+    <div class="mn-band">
       <div class="mn-copy">
         {% set seatsLeft = makerNightSeats.total - makerNightSeats.sold %}<span class="tag">New &middot; {% if seatsLeft > 0 %}{{ seatsLeft }} of {{ makerNightSeats.total }} seats left{% else %}Sold out{% endif %}</span>
         <h3>Pour your own at Maker Night.</h3>
-        <p>We&rsquo;re trying something new! We&rsquo;ll have six Golden Ticket candles at the sale. Each one is a ${{ site.makerNightDonation }} donation and a seat at an evening of pouring four candles of your own, in any scents from our library. All of it goes to the non-profits.</p>
+        <p>We&rsquo;re trying something new! There are six Golden Ticket candles, each a ${{ site.makerNightDonation }} donation and a seat at an evening of pouring four candles of your own, in any scents from our library. All of it goes to the non-profits.</p>
       </div>
       <div class="mn-act">
         <a class="btn btn--primary" href="/maker-night/">Explore Maker Night <span class="arr">&rarr;</span></a>
@@ -181,22 +165,21 @@ card:
 <!-- ======================= HOW IT WORKS ======================= -->
 <section class="section section--paper2" id="how">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">How it works</p>
-      <h2 class="t">It&rsquo;s pretty simple.</h2>
+    <div class="sec-head">
+      <h2 class="t">How it works.</h2>
     </div>
     <div class="steps">
-      <div class="step reveal">
+      <div class="step">
         <div class="num">1</div>
         <h3>We make them</h3>
         <p>We order wax, vessels, wicks and scent, weigh everything, and pour every candle by hand. Then we wait for them to cure and add the labels Mazie draws.</p>
       </div>
-      <div class="step alt reveal">
+      <div class="step">
         <div class="num">2</div>
         <h3>You pick yours</h3>
         <p>Come by the sale, pick your favorite scents and pay whichever way is easiest. Each candle is a $25 donation.</p>
       </div>
-      <div class="step reveal">
+      <div class="step">
         <div class="num">3</div>
         <h3>You choose where it goes</h3>
         <p>Split your donation however you like across the four causes we picked this year. After the sale we add it all up and send every dollar along.</p>
@@ -208,11 +191,10 @@ card:
 <!-- ========================= THE STORY ========================= -->
 <section class="section" id="story">
   <div class="wrap split">
-    <div class="story-art reveal">
+    <div class="story-art">
       <img class="ph" src="/images/making-candles.jpg" alt="Freshly poured candles curing with their wooden wicks, beside a pile of wicks and a kitchen scale" style="object-fit:cover" />
     </div>
-    <div class="story reveal">
-      <p class="eyebrow">How it started</p>
+    <div class="story">
       <h2 class="t" style="margin-bottom:18px">It began with a&nbsp;<em class="it" style="font-style:italic">crackle</em>.</h2>
       <p>In 2019 Jamie bought a wooden-wick candle at a Christmas market and loved the sound it made. That <span class="crackle">crackle!</span> Friends who have known Jamie for a long time won&rsquo;t be surprised that a box of candle-making supplies showed up soon after.</p>
       <p>The first batch was a mess. It had about 20x too much fragrance and gave Jamie a terrible headache, so all of that wax got cut out with a knife and the stinky stuff went in the trash. Take two went much better. 🕯️</p>
@@ -224,14 +206,13 @@ card:
 <!-- ========================= THE MAKERS ========================= -->
 <section class="section section--paper2" id="makers">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">The four Things</p>
+    <div class="sec-head">
       <h2 class="t">Meet the makers.</h2>
       <p class="lead">We all pitch in on everything: ordering supplies, mixing, pouring and setting wicks. Each of us also picks a cause every year.</p>
     </div>
     <div class="makers">
       {% for m in site.makers %}
-      <div class="maker reveal">
+      <div class="maker">
         <div class="ph{% if m.alt %} alt{% endif %}" role="img" aria-label="{% if m.photo %}{{ m.name }}{% else %}Portrait placeholder: {{ m.name }}{% endif %}">{% if m.photo %}<img class="ph-photo" src="{{ m.photo }}" alt="{{ m.name }}">{% else %}<span class="ph-label">{{ m.name }}</span>{% endif %}</div>
         <h3>{{ m.name }}</h3>
         <div class="role">{{ m.role }}</div>
@@ -245,14 +226,13 @@ card:
 <!-- ========================== THE GOOD ========================== -->
 <section class="section" id="good">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">The good</p>
+    <div class="sec-head">
       <h2 class="t">Where the money goes.</h2>
       <p class="lead">The full $25 from every candle goes to a non-profit, and you decide which one. Each year the four of us each pick a cause we care about. Here&rsquo;s where it has gone.</p>
     </div>
 
-    <h3 class="causes-head reveal" id="this-year">This year&rsquo;s four{% if not causes.list.length %} <span>announced {{ causes.announce }}</span>{% endif %}</h3>
-    <div class="charities charities--four reveal">
+    <h3 class="causes-head" id="this-year">This year&rsquo;s four{% if not causes.list.length %} <span>announced {{ causes.announce }}</span>{% endif %}</h3>
+    <div class="charities charities--four">
       {% for who in ["Jamie", "Tammy", "Mazie", "Tyler"] %}{% set c = causes.list | pickFor(who) %}{% if c %}
       <a class="charity" href="{{ c.url }}" target="_blank" rel="noopener" data-tinylytics-event="nonprofit.visit" data-tinylytics-event-value="{{ c.slug }}">
         <div class="ctop">{% if c.logo %}<span class="glyph haslogo"><img src="/images/logos/{{ c.logo }}" alt="" /></span>{% else %}<span class="glyph">{{ c.who | first }}</span>{% endif %}<span class="yr">{{ c.who }}&rsquo;s pick</span></div>
@@ -267,46 +247,14 @@ card:
       </div>{% endif %}{% endfor %}
     </div>
 
-    {% if causes.list.length %}<p class="impact-link reveal pick-more"><a href="/{{ causes.year }}/">Read why we each picked them &rarr;</a></p>{% endif %}
+    {% if causes.list.length %}<p class="impact-link pick-more"><a href="/{{ causes.year }}/">Read why we each picked them &rarr;</a></p>{% endif %}
 
-    <div class="logo-wall reveal">
+    <div class="logo-wall">
       {% for o in metrics.nonprofits %}<span class="lw"><img src="/images/logos/{{ o.logo }}" alt="{{ o.name }}" /></span>{% endfor %}
     </div>
 
-    <div class="good-summary reveal">
+    <div class="good-summary">
       <a class="btn btn--primary" href="/impact/">See every cause &amp; what it raised <span class="arr">&rarr;</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= NEXT STEPS ======================= -->
-<section class="section section--paper2" id="next">
-  <div class="wrap">
-    <div class="sec-head reveal" style="text-align:center;margin-inline:auto">
-      <p class="eyebrow" style="justify-content:center">Need the details?</p>
-      <h2 class="t">There&rsquo;s more if you want it.</h2>
-      <p class="lead" style="margin:16px auto 0;text-align:center">Here is every non-profit we&rsquo;ve supported, how preorders work, and the questions we get the most.</p>
-    </div>
-
-    <div class="path-grid">
-      <a class="path-card reveal" href="/impact/">
-        <span class="kicker">Impact</span>
-        <h3>See every cause.</h3>
-        <p>Browse all {{ metrics.orgCount }} organizations we&rsquo;ve supported, filter by year or event, and read our notes.</p>
-        <span class="go">Explore impact <span class="arr">&rarr;</span></span>
-      </a>
-      <a class="path-card reveal" href="/preorder/">
-        <span class="kicker">Preorder</span>
-        <h3>Preorder and pickup.</h3>
-        <p>How ordering ahead, pickup and payment work.</p>
-        <span class="go">Pickup details <span class="arr">&rarr;</span></span>
-      </a>
-      <a class="path-card reveal" href="/faq/">
-        <span class="kicker">FAQ</span>
-        <h3>Get answers.</h3>
-        <p>How the sale works, where the money goes, {% if site.makerNight %}what Maker Night is, {% endif %}and what to expect this year.</p>
-        <span class="go">Read the FAQ <span class="arr">&rarr;</span></span>
-      </a>
     </div>
   </div>
 </section>
@@ -314,13 +262,11 @@ card:
 <!-- ========================= SUBSCRIBE ========================= -->
 <section class="section section--pine subscribe" id="subscribe">
   <div class="wrap">
-    <p class="eyebrow" style="justify-content:center">Stay in the loop</p>
     <h2 class="t" style="max-width:20ch;margin-inline:auto">Get the fall candle sale announcement.</h2>
     <p class="lead" style="margin:18px auto 0;text-align:center">Sign up to our family mailing list and check <b style="color:#fff">Candle Fundraiser</b> to be notified about sale dates, new scents and preorders. We hope to see you there!</p>
     <div class="sub-form" style="max-width:none">
       <a class="btn btn--primary" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-subscribe" target="_blank" rel="noopener">Get sale updates <span class="arr">&rarr;</span></a>
     </div>
-    <p class="sub-note">The list also has optional family and holiday-note segments.</p>
   </div>
 </section>
 
@@ -328,28 +274,6 @@ card:
 
 {% block scripts %}
 <script>
-  // count-up for the raised total
-  const counter = document.getElementById('counter');
-  const target = parseInt(counter.dataset.target, 10);
-  const fmt = (n) => n.toLocaleString('en-US');
-  let counted = false;
-  const countIO = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting && !counted) {
-        counted = true;
-        const dur = 1600, t0 = performance.now();
-        const tick = (now) => {
-          const p = Math.min((now - t0) / dur, 1);
-          const eased = 1 - Math.pow(1 - p, 3);
-          counter.textContent = fmt(Math.round(target * eased));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }
-    });
-  }, { threshold: 0.5 });
-  countIO.observe(counter);
-
   // shuffle the nonprofit logo wall so the order varies each visit
   const wall = document.querySelector('.logo-wall');
   if (wall) {

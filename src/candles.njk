@@ -8,7 +8,6 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
 
 <!-- ============================ HEADER ============================ -->
 <section class="section page-head" id="head">
-  <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap">
     <a class="back-link" href="/">&larr; Things 4 Good</a>
     <p class="eyebrow">The {{ site.saleYear }} lineup</p>
@@ -23,7 +22,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
   <div class="wrap">
     <div class="lineup">
       {% for scent in candles.scents %}
-      <article class="lineup-card reveal" id="{{ scent.slug }}">
+      <article class="lineup-card" id="{{ scent.slug }}">
         <div class="lineup-mark" aria-hidden="true"><b>Things 4 Good</b><span>Candles</span></div>
         {% if scent.art %}<div class="lineup-art"><img src="{{ scent.art }}" alt="Mazie’s hand-drawn {{ scent.name }} label" loading="lazy" decoding="async" /></div>{% else %}<div class="lineup-art lineup-art--secret lineup-art--new" aria-hidden="true"><span>New</span></div>{% endif %}
         <div class="lineup-body">
@@ -37,7 +36,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
       </article>
       {% endfor %}
       {% if candles.secretScents %}
-      <article class="lineup-card reveal" id="under-wraps">
+      <article class="lineup-card" id="under-wraps">
         <div class="lineup-mark" aria-hidden="true"><b>Things 4 Good</b><span>Candles</span></div>
         <div class="lineup-art lineup-art--secret" aria-hidden="true"><span>?</span></div>
         <div class="lineup-body">
@@ -54,11 +53,10 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
 <!-- ============================ EXTRAS ============================ -->
 <section class="section section--paper2" id="extras">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">Sizes &amp; extras</p>
+    <div class="sec-head">
       <h2 class="t">Go bigger, or top it off.</h2>
     </div>
-    <div class="info-card reveal">
+    <div class="info-card">
       {% for extra in candles.extras %}
       <div class="info-row">
         <div class="k">{{ extra.name }}</div>
@@ -76,12 +74,13 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
 <!-- ============================ CLOSE ============================ -->
 <section class="section" id="close">
   <div class="wrap">
-    <div class="mn-band reveal">
-      <div class="glow" aria-hidden="true"></div>
+    <div class="mn-band">
       <div class="mn-copy">
-        <span class="tag">{{ site.saleDates | safe }} &middot; Minneapolis</span>
+        {% if orders.saleOver %}<h3>{% if orders.open %}Order the ones we have left.{% else %}See you next fall.{% endif %}</h3>
+        <p>{% if orders.open %}The candles left from the {{ site.saleYear }} sale are online through {{ orders.closesDay }}, for pickup or SPS delivery.{% else %}The sale dates and new scents go to the Candle Fundraiser list first.{% endif %}</p>
+        {% else %}<span class="tag">{{ site.saleDates | safe }} &middot; Minneapolis</span>
         <h3>Come smell them in person.</h3>
-        <p>Pick your scents at the sale and choose where your donation goes, or order ahead and pick them up there.</p>
+        <p>Pick your scents at the sale and choose where your donation goes, or order ahead and pick them up there.</p>{% endif %}
       </div>
       <div class="mn-act">
         {% if orders.open %}<a class="btn btn--primary" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="candles">{{ "Preorder candles" if orders.preorder else "Order candles" }} <span class="arr">&rarr;</span></a>{% else %}<a class="btn btn--primary" href="/preorder/">Preorder &amp; pickup <span class="arr">&rarr;</span></a>{% endif %}

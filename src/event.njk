@@ -15,7 +15,6 @@
 
 <!-- ============================ HEADER ============================ -->
 <section class="section page-head" id="head">
-  <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap">
     <a class="back-link" href="/">&larr; Things 4 Good</a>
     <p class="eyebrow">{{ ev.label }}</p>
@@ -45,18 +44,18 @@
 <!-- ============================ THE PICKS ============================ -->
 <section class="section" id="picks" style="padding-top:clamp(20px,3vw,32px)">
   <div class="wrap">
-    <div class="sec-head reveal">
+    <div class="sec-head">
       <h2 class="t">{{ "Who picked each one, and why." if ev.hasNotes else ("Who picked each one." if ev.kind == "candle-sale" else "Where it went.") }}</h2>
     </div>
     <div class="picks{% if not ev.hasNotes %} picks--plain{% endif %}">
       {% for p in ev.picks %}{% if p.soon %}
-      <article class="pick pick--soon reveal">
+      <article class="pick pick--soon">
         <div class="pick-side">
           <div class="pick-top"><span class="glyph">{{ p.who | first }}</span><span class="pick-who">{{ p.who }}&rsquo;s pick</span></div>
           <p>Coming soon.</p>
         </div>
       </article>{% else %}{% set shared = p.who == "Everyone" %}
-      <article class="pick{% if not p.reason %} pick--plain{% endif %} reveal" id="{{ p.slug }}">
+      <article class="pick{% if not p.reason %} pick--plain{% endif %}" id="{{ p.slug }}">
         <div class="pick-side">
           <div class="pick-top">{% if p.logo %}<span class="glyph haslogo"><img src="/images/logos/{{ p.logo }}" alt="" /></span>{% else %}<span class="glyph">{{ p.who | first }}</span>{% endif %}<span class="pick-who">{{ "Our shared pick" if shared else (p.who + "’s pick") }}</span></div>
           <h3><a href="{{ p.url }}" target="_blank" rel="noopener" data-tinylytics-event="nonprofit.visit" data-tinylytics-event-value="{{ p.slug }}">{{ p.name | safe }}</a></h3>
@@ -72,8 +71,8 @@
       </article>{% endif %}{% endfor %}
     </div>
     {% if ev.upcoming %}
-    <p class="ev-after reveal">After the sale, the results and Jamie&rsquo;s write-up land on this page.</p>
-    {% if orders.open %}<div class="ev-cta reveal"><a class="btn btn--primary" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="event-close">{{ "Preorder candles" if orders.preorder else "Order candles" }} <span class="arr">&rarr;</span></a></div>{% endif %}
+    <p class="ev-after">After the sale, the results and Jamie&rsquo;s write-up land on this page.</p>
+    {% if orders.open %}<div class="ev-cta"><a class="btn btn--primary" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="event-close">{{ "Preorder candles" if orders.preorder else "Order candles" }} <span class="arr">&rarr;</span></a></div>{% endif %}
     {% endif %}
   </div>
 </section>
@@ -82,13 +81,12 @@
 <!-- ============================ THE WRITE-UPS ============================ -->
 <section class="section section--paper2" id="writeups">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">On the blog</p>
+    <div class="sec-head">
       <h2 class="t">What Jamie wrote about this sale.</h2>
     </div>
     <div class="journal-grid">
       {% for post in ev.posts %}
-      <a class="journal-card reveal" href="{{ post.url }}" target="_blank" rel="noopener">
+      <a class="journal-card" href="{{ post.url }}" target="_blank" rel="noopener">
         <span class="jtype">{{ post.type }} &middot; {{ post.year }}</span>
         <h4>{{ post.title }}</h4>
         <p>{{ post.description }}</p>
