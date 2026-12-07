@@ -31,7 +31,7 @@ description: An evening for six. Buy one of six Golden Ticket candles at the fal
         {% if seatsLeft > 0 %}<a class="btn btn--primary" href="#reserve">How to get a seat <span class="arr">&rarr;</span></a>
         <a class="btn btn--ghost" href="#evening">How it works</a>{% else %}<a class="btn btn--primary" href="#evening">How it works <span class="arr">&rarr;</span></a>{% endif %}
       </div>
-      <p class="hero-note">${{ site.makerNightDonation }} Golden Ticket candle{% if not orders.saleOver %} at the sale, {{ site.saleDates | safe }}{% elif online %}, online through {{ orders.closesDay }}{% endif %} &middot; 100% to good</p>
+      <p class="hero-note">${{ site.makerNightDonation }} Golden Ticket candle{% if not orders.saleOver %} at the sale, {{ site.saleDates | safe }}{% elif online and seatsLeft > 0 %}, online through {{ orders.closesDay }}{% endif %} &middot; 100% to good</p>
     </div>
 
     <div class="hero-art">
@@ -51,7 +51,7 @@ description: An evening for six. Buy one of six Golden Ticket candles at the fal
       <div class="step">
         <div class="num">1</div>
         <h3>Buy a Golden Ticket candle</h3>
-        <p>There are six, in a scent we made only for them, and each is a ${{ site.makerNightDonation }} donation. {% if not orders.saleOver %}They&rsquo;ll be at the fall sale, {{ site.saleDates | safe }}. You take yours home that day and it&rsquo;s your seat.{% elif online %}The ones left are on our order form. Your candle is your seat.{% else %}Email {{ site.email }} and we&rsquo;ll set one aside. Your candle is your seat.{% endif %}</p>
+        <p>There are six, in a scent we made only for them, and each is a ${{ site.makerNightDonation }} donation. {% if not orders.saleOver %}They&rsquo;ll be at the fall sale, {{ site.saleDates | safe }}. You take yours home that day and it&rsquo;s your seat.{% elif seatsLeft <= 0 %}All six have found homes.{% elif online %}The ones left are on our order form. Your candle is your seat.{% else %}Email {{ site.email }} and we&rsquo;ll set one aside. Your candle is your seat.{% endif %}</p>
       </div>
       <div class="step">
         <div class="num">2</div>
