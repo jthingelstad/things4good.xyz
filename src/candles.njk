@@ -76,8 +76,8 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
   <div class="wrap">
     <div class="mn-band">
       <div class="mn-copy">
-        {% if orders.saleOver %}<h3>{% if orders.open %}Order the ones we have left.{% else %}See you next fall.{% endif %}</h3>
-        <p>{% if orders.open %}The candles left from the {{ site.saleYear }} sale are online through {{ orders.closesDay }}, for pickup or SPS delivery.{% else %}The sale dates and new scents go to the Candle Fundraiser list first.{% endif %}</p>
+        {% if orders.saleOver %}<h3>{% if orders.open %}Order the ones we have left.{% else %}See you {{ site.nextSaleDates or "next fall" }}.{% endif %}</h3>
+        <p>{% if orders.open %}The candles left from the {{ site.saleYear }} sale are online through {{ orders.closesDay }}, for pickup or SPS delivery.{% else %}{% if site.nextSaleDates %}New scents{% else %}The sale dates and new scents{% endif %} go to the Candle Fundraiser list first.{% endif %}</p>
         {% else %}<span class="tag">{{ site.saleDates | safe }} &middot; Minneapolis</span>
         <h3>Come smell them in person.</h3>
         <p>Pick your scents at the sale and choose where your donation goes, or order ahead and pick them up there.</p>{% endif %}

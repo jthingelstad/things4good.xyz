@@ -81,7 +81,7 @@ card:
     <div class="sec-head">
       {% if orders.saleOver %}
       <h2 class="t">The {{ site.saleYear }} sale is done.</h2>
-      <p class="lead">Thank you to everyone who came by! {% if orders.open %}The candles we have left are online through {{ orders.closesDay }}.{% else %}Sale dates for next fall go to the Candle Fundraiser list first.{% endif %}</p>
+      <p class="lead">Thank you to everyone who came by! {% if orders.open %}The candles we have left are online through {{ orders.closesDay }}.{% if site.nextSaleDates %} Next year&rsquo;s sale is {{ site.nextSaleDates }}.{% endif %}{% elif site.nextSaleDates %}Next year&rsquo;s sale is {{ site.nextSaleDates }}, and the Candle Fundraiser list hears about it first.{% else %}Sale dates for next fall go to the Candle Fundraiser list first.{% endif %}</p>
       {% else %}
       <h2 class="t">Mark your calendar.</h2>
       <p class="lead">One weekend and a table full of candles. Stop by, pick your scents and choose where your donation goes.</p>
@@ -95,8 +95,8 @@ card:
         <p class="when-note">Jamie emails the pickup details after you order.</p>
         <a class="btn btn--primary" style="margin-top:20px" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-when">Order candles <span class="arr">&rarr;</span></a>
         {% elif orders.saleOver %}
-        <div class="when-big">See you<br />next fall.</div>
-        <p class="when-note">The sale dates, new scents and preorders go to the Candle Fundraiser list first.</p>
+        <div class="when-big">See you<br />{{ site.nextSaleDates or "next fall" }}.</div>
+        <p class="when-note">{% if site.nextSaleDates %}New scents and preorders{% else %}The sale dates, new scents and preorders{% endif %} go to the Candle Fundraiser list first.</p>
         <a class="btn btn--primary" style="margin-top:20px" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-when" target="_blank" rel="noopener">Get updates <span class="arr">&rarr;</span></a>
         {% else %}
         <div class="when-days">
