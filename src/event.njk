@@ -18,7 +18,7 @@
   <div class="wrap">
     <a class="back-link" href="/">&larr; Things 4 Good</a>
     <p class="eyebrow">{{ ev.label }}</p>
-    <h1 style="font-family:var(--serif);font-weight:500;font-size:clamp(2.4rem,5.4vw,4rem);letter-spacing:-.02em;line-height:1.02;max-width:18ch">{{ ev.headline }}</h1>
+    <h1 style="font-family:var(--label);font-weight:400;font-size:clamp(2.4rem,5.4vw,4rem);line-height:1.02;max-width:18ch">{{ ev.headline }}</h1>
     {% if ev.upcoming %}
     <p class="lead" style="margin-top:18px">The sale is <b style="color:var(--ink)">{{ site.saleDates | safe }}</b> in Minneapolis. Every candle is a <b style="color:var(--ink)">${{ site.pricePerCandle }} donation</b>. At the sale you can split yours however you like across these four (preorders are divided evenly). We pay for the materials ourselves, so every dollar goes along.</p>
     <div class="ev-cta">
