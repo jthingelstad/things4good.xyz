@@ -14,7 +14,6 @@ card:
 
 <!-- ============================ HEADER ============================ -->
 <section class="section section--ink page-head stats-hero" id="head">
-  <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap">
     <a class="back-link" href="/">&larr; Things 4 Good</a>
     <p class="eyebrow">Data lab</p>
@@ -24,7 +23,7 @@ card:
     <div class="stats-hero-grid">
       <div class="stats-hero-total">
         <span>Raised since 2021</span>
-        <b><span class="pre">$</span><span id="counter" data-target="{{ metrics.grandTotal }}">{{ metrics.grandTotalDisplay }}</span></b>
+        <b><span class="pre">$</span><span>{{ metrics.grandTotalDisplay }}</span></b>
         <p>The candle sale, markets and little extras all count, and every dollar goes to the non-profits.</p>
       </div>
     </div>
@@ -34,19 +33,18 @@ card:
 <!-- ============================ DASHBOARD ============================ -->
 <section class="section" id="dashboard">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">The basics</p>
+    <div class="sec-head">
       <h2 class="t">The sale, by the numbers.</h2>
       <p class="lead">How many candles we&rsquo;ve sold, how many transactions that took, and what the spreadsheet says people actually did.</p>
     </div>
 
     <div class="ops-grid">
-      <div class="ops-card reveal"><div class="k">{{ ops.totals.candlesSoldDisplay }}</div><div class="l">Candles sold</div><p>Across five annual sales.</p></div>
-      <div class="ops-card reveal"><div class="k">{{ ops.totals.transactions }}</div><div class="l">Transactions</div><p>Across five weekends of orders, preorders, pickup, and the occasional extra.</p></div>
-      <div class="ops-card reveal"><div class="k">{{ ops.totals.avgCandlesPerTransaction }}</div><div class="l">Candles per transaction</div><p>Handy for figuring out how many vessels, how much wax and how much scent to order.</p></div>
-      <div class="ops-card reveal"><div class="k">{{ ops.totals.venmoShareDisplay }}</div><div class="l">All-time Venmo share</div><p>{{ ops.totals.venmoCount }} of {{ ops.totals.paymentCount }} recorded payments.</p></div>
-      <div class="ops-card reveal"><div class="k">{{ ops.latest.lidsSold }}</div><div class="l">Lids sold in {{ ops.latest.year }}</div><p>A new add-on that mostly helped gift purchases.</p></div>
-      <div class="ops-card reveal"><div class="k">{{ ops.totals.latestLeft }}</div><div class="l">Candles left after {{ ops.latest.year }}</div><p>{{ ops.latest.candlesSold }} sold from {{ ops.latest.candlesMade }} prepared.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.candlesSoldDisplay }}</div><div class="l">Candles sold</div><p>Across {{ ops.years | length }} annual sales.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.transactions }}</div><div class="l">Transactions</div><p>Across {{ ops.years | length }} weekends of orders, preorders, pickup, and the occasional extra.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.avgCandlesPerTransaction }}</div><div class="l">Candles per transaction</div><p>Handy for figuring out how many vessels, how much wax and how much scent to order.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.venmoShareDisplay }}</div><div class="l">All-time Venmo share</div><p>{{ ops.totals.venmoCount }} of {{ ops.totals.paymentCount }} recorded payments.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.latest.lidsSold }}</div><div class="l">Lids sold in {{ ops.latest.year }}</div><p>A new add-on that mostly helped gift purchases.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.latestLeft }}</div><div class="l">Candles left after {{ ops.latest.year }}</div><p>{{ ops.latest.candlesSold }} sold from {{ ops.latest.candlesMade }} prepared.</p></div>
     </div>
   </div>
 </section>
@@ -54,13 +52,12 @@ card:
 <!-- ============================ GROWTH ============================ -->
 <section class="section section--paper2" id="growth">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">Growth</p>
+    <div class="sec-head">
       <h2 class="t">It keeps growing, just not evenly.</h2>
       <p class="lead">Dollars raised have gone up every year, but candles and transactions each tell a slightly different story.</p>
     </div>
 
-    <div class="year-grid reveal">
+    <div class="year-grid">
       {% for y in ops.years %}
       <a class="year-card" href="/{{ y.year }}/" data-tinylytics-event="chart.year" data-tinylytics-event-value="{{ y.year }}">
         <div class="year-card-top">
@@ -78,12 +75,12 @@ card:
     </div>
 
     <div class="insight-row">
-      <div class="insight reveal">
+      <div class="insight">
         <span class="k">Biggest dollar jump</span>
         <b>{{ (ops.years | last).growthDisplay }}</b>
         <p>{{ ops.latest.year }} raised ${{ ops.latest.raisedDisplay }}, even with fewer transactions than 2024.</p>
       </div>
-      <div class="insight reveal">
+      <div class="insight">
         <span class="k">1,000th candle</span>
         <b>2025</b>
         <p>{{ ops.milestones[0].detail }}</p>
@@ -95,14 +92,13 @@ card:
 <!-- ============================ HOW PEOPLE BUY ============================ -->
 <section class="section" id="buying">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">How people buy</p>
+    <div class="sec-head">
       <h2 class="t">People tend to buy in pairs.</h2>
       <p class="lead">Order size is one of the most useful numbers for planning. It changes how much inventory we need, how checkout goes, how many bags and labels we use, and how much of a puzzle preorder pickup turns into.</p>
     </div>
 
     <div class="behavior-grid">
-      <div class="histogram reveal">
+      <div class="histogram">
         <div class="chart-title">
           <h3>{{ ops.latest.year }} order sizes</h3>
           <span>Candle transactions</span>
@@ -116,7 +112,7 @@ card:
         {% endfor %}
       </div>
 
-      <div class="payment-lab reveal">
+      <div class="payment-lab">
         <div class="chart-title">
           <h3>Payment mix</h3>
           <span>{{ ops.latest.year }} recorded payments</span>
@@ -142,14 +138,13 @@ card:
 <!-- ============================ INVENTORY ============================ -->
 <section class="section section--paper2" id="inventory">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">Inventory</p>
+    <div class="sec-head">
       <h2 class="t">Scents are the hardest thing to predict.</h2>
       <p class="lead">In {{ ops.latest.year }} we added more products: Charcoal Rose, T4G Labs, Rekindled, XL candles and lids. This is where the sale starts to look like a tiny retail store.</p>
     </div>
 
     <div class="inventory-layout">
-      <div class="scent-board reveal">
+      <div class="scent-board">
         <div class="chart-title">
           <h3>{{ ops.latest.year }} scent sell-through</h3>
           <span>{{ ops.latest.candlesSold }} sold &middot; {{ ops.latest.candlesMade }} prepared</span>
@@ -171,8 +166,7 @@ card:
         </div>
       </div>
 
-      <div class="learn-card reveal">
-        <p class="eyebrow">What the data taught us</p>
+      <div class="learn-card">
         <h3>Adding more products completely broke our checkout!</h3>
         <p>XL candles, lids, T4G Labs and Rekindled made the sale more interesting, but our tracking sheets couldn&rsquo;t keep up. Jamie realized it on Saturday and <a href="https://www.thingelstad.com/2025/11/09/realized-we-had-some-big.html" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:none">redid them for Sunday</a>, and that was so much better.</p>
         <ul>
@@ -188,44 +182,41 @@ card:
 <!-- ============================ CANDLE MATH ============================ -->
 <section class="section" id="math">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">Candle math</p>
+    <div class="sec-head">
       <h2 class="t">What {{ ops.totals.candlesSoldDisplay }} candles means in materials.</h2>
       <p class="lead">These are estimates based on what goes into one candle. They&rsquo;re useful for planning, not for non-profit accounting.</p>
     </div>
 
     <div class="math-grid">
-      <div class="math-card reveal"><b>{{ ops.totals.waxLbs }} lbs</b><span>Wax melted and poured</span></div>
-      <div class="math-card reveal"><b>{{ ops.totals.wickFt }} ft</b><span>Wooden wick set</span></div>
-      <div class="math-card reveal"><b>{{ ops.totals.burnHrsDisplay }} hrs</b><span>Total burn time</span></div>
-      <div class="math-card reveal"><b>${{ metrics.pricePerCandle }}</b><span>Base donation per 12 oz candle</span></div>
+      <div class="math-card"><b>{{ ops.totals.waxLbs }} lbs</b><span>Wax melted and poured</span></div>
+      <div class="math-card"><b>{{ ops.totals.wickFt }} ft</b><span>Wooden wick set</span></div>
+      <div class="math-card"><b>{{ ops.totals.burnHrsDisplay }} hrs</b><span>Total burn time</span></div>
+      <div class="math-card"><b>${{ metrics.pricePerCandle }}</b><span>Base donation per 12 oz candle</span></div>
     </div>
 
-    <div class="cost-note reveal">
+    <div class="cost-note">
       <div>
-        <p class="eyebrow">What it costs us</p>
         <h3>Each candle costs roughly {{ ops.materialCost.costRangeDisplay }} in materials.</h3>
         <p>{{ ops.materialCost.note }} When we catch sales and bulk discounts, the real range is closer to {{ ops.materialCost.discountRangeDisplay }}. We pay for that ourselves, so the full ${{ metrics.pricePerCandle }} donation goes to the non-profits.</p>
       </div>
       <a class="btn btn--ghost" href="{{ ops.materialCost.url }}" target="_blank" rel="noopener">Read the cost post</a>
     </div>
 
-    <p class="note-est reveal"><b>Good to know:</b> the dollars are what matter. The rest of this page is just us being nerds about candles. 🤓</p>
+    <p class="note-est"><b>Good to know:</b> the dollars are what matter. The rest of this page is just us being nerds about candles. 🤓</p>
   </div>
 </section>
 
 <!-- ============================ JOURNAL ============================ -->
 <section class="section section--paper2" id="journal">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">From the blog</p>
+    <div class="sec-head">
       <h2 class="t">The charts have a backstory.</h2>
       <p class="lead">After each sale Jamie writes up the results, what surprised us and what the spreadsheets taught us.</p>
     </div>
 
     <div class="journal-grid">
       {% for post in metrics.journalPosts %}
-      <a class="journal-card reveal" href="{{ post.url }}" target="_blank" rel="noopener">
+      <a class="journal-card" href="{{ post.url }}" target="_blank" rel="noopener">
         <span class="jtype">{{ post.type }} &middot; {{ post.year }}</span>
         <h4>{{ post.title }}</h4>
         <p>{{ post.description }}</p>
@@ -233,14 +224,13 @@ card:
       </a>
       {% endfor %}
     </div>
-    <p class="impact-link reveal"><a href="{{ site.blogUrl }}" target="_blank" rel="noopener">Browse the full Things 4 Good blog category &rarr;</a></p>
+    <p class="impact-link"><a href="{{ site.blogUrl }}" target="_blank" rel="noopener">Browse the full Things 4 Good blog category &rarr;</a></p>
   </div>
 </section>
 
 <!-- ============================ CTA ============================ -->
 <section class="section section--pine subscribe" id="cta">
   <div class="wrap">
-    <p class="eyebrow" style="justify-content:center">From numbers to names</p>
     <h2 class="t" style="max-width:20ch;margin-inline:auto">See where the money went.</h2>
     <p class="lead" style="margin:18px auto 0;text-align:center">This page is about how the sale works. The Impact page shows where every dollar went.</p>
     <div class="sub-form" style="max-width:none">
@@ -249,29 +239,4 @@ card:
   </div>
 </section>
 
-{% endblock %}
-
-{% block scripts %}
-<script>
-  const counter = document.getElementById('counter');
-  const target = parseInt(counter.dataset.target, 10);
-  const fmt = (n) => n.toLocaleString('en-US');
-  let counted = false;
-  const countIO = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting && !counted) {
-        counted = true;
-        const dur = 1400, t0 = performance.now();
-        const tick = (now) => {
-          const p = Math.min((now - t0) / dur, 1);
-          const eased = 1 - Math.pow(1 - p, 3);
-          counter.textContent = fmt(Math.round(target * eased));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }
-    });
-  }, { threshold: 0.5 });
-  countIO.observe(counter);
-</script>
 {% endblock %}

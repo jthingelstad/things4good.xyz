@@ -13,7 +13,6 @@ card:
 
 <!-- ============================ HEADER ============================ -->
 <section class="section page-head" id="head">
-  <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap">
     <a class="back-link" href="/">&larr; Things 4 Good</a>
     <p class="eyebrow">Community impact</p>
@@ -38,11 +37,9 @@ card:
 <!-- ============================ LIST ============================ -->
 <section class="section" id="list" style="padding-top:clamp(20px,3vw,32px)">
   <div class="wrap">
-    <div class="ledger-head reveal">
-      <p class="eyebrow">The full list</p>
+    <div class="ledger-head">
       <h2 class="t">Every non-profit we&rsquo;ve supported.</h2>
-      <p class="lead">Look at a single sale year, follow one family member&rsquo;s causes, or sort the list by amount raised. Each view has its own URL, so you can share it.</p>
-      <div class="filter-story" id="filterStory">Showing every non-profit from every sale and event.</div>
+      <p class="lead">Look at a single sale year, follow one family member&rsquo;s causes, or sort the list by amount raised.</p>
     </div>
 
     <div class="controls" id="controls">
@@ -90,15 +87,14 @@ card:
 <!-- ============================ STORIES ============================ -->
 <section class="section section--paper2" id="stories" style="padding-block:clamp(48px,7vw,84px)">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">Year by year</p>
+    <div class="sec-head">
       <h2 class="t">Read the sale stories.</h2>
       <p class="lead">After every sale Jamie writes up how it went on the blog: what sold, what surprised us, and what we want to change next year. There are always charts. 🤓</p>
     </div>
 
     <div class="annual-grid">
       {% for ev in metrics.annualStories %}
-      <article class="annual-card reveal">
+      <article class="annual-card">
         <div class="annual-top">
           <span class="jyear">{{ ev.year }}</span>
           <span class="jraised">${{ ev.raisedDisplay }}</span>
@@ -120,9 +116,8 @@ card:
 <!-- ============================ CLOSE ============================ -->
 <section class="section">
   <div class="wrap">
-    <div class="impact-close reveal">
+    <div class="impact-close">
       <div>
-        <p class="eyebrow">Next up</p>
         <h3>Follow the next sale.</h3>
         <p>Jamie writes up each sale on the blog, and the 2026 sale details go to Candle Fundraiser subscribers first.</p>
       </div>
@@ -137,9 +132,6 @@ card:
 {% endblock %}
 
 {% block scripts %}
-<style>
-  @keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
-</style>
 <script>
   // ---- data (flattened from src/_data/events.json via metrics.nonprofits) ----
   // per-org `amount` is the figure from each year's tally: pretty exact, reconciliation aside.
@@ -148,13 +140,15 @@ card:
   const ORGS = {{ metrics.nonprofits | dump | safe }};
   const EVENTS = {{ metrics.eventList | dump | safe }};
 
-  const fmt = (n) => "$" + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (n) => {
+    const cents = Math.round(n * 100) % 100 !== 0;
+    return "$" + n.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 });
+  };
   const state = { who:"all", event:"all", sort:"year-desc" };
 
   const grid = document.getElementById('grid');
   const countEl = document.getElementById('count');
   const emptyEl = document.getElementById('empty');
-  const filterStoryEl = document.getElementById('filterStory');
   const eventBySlug = new Map(EVENTS.map(e => [e.slug, e]));
 
   function escapeHTML(str) {
@@ -178,22 +172,6 @@ card:
     return tidy + "…";
   }
 
-  function updateFilterStory(list) {
-    const event = state.event === "all" ? null : eventBySlug.get(state.event);
-    const raised = list.reduce((s, o) => s + o.amount, 0);
-    const whoText = state.who === "all" ? "" : `${state.who}'s picks`;
-    let text = "Showing every non-profit from every sale and event.";
-    if (event && state.who !== "all") {
-      text = `${whoText} in ${event.name}: ${list.length} ${list.length === 1 ? "organization" : "organizations"} and ${fmt(raised)} raised.`;
-    } else if (event) {
-      const candleNote = event.candles ? `, ${event.candles} candles` : "";
-      text = `${event.name}: ${fmt(event.raised)} raised for ${event.orgCount} ${event.orgCount === 1 ? "organization" : "organizations"}${candleNote}. ${event.takeaway}`;
-    } else if (state.who !== "all") {
-      text = `${whoText} across the fundraiser: ${list.length} ${list.length === 1 ? "organization" : "organizations"} and ${fmt(raised)} raised.`;
-    }
-    filterStoryEl.textContent = text;
-  }
-
   // Each card is drawn once and then only hidden, shown and reordered.
   // Tinylytics wires up its kudos buttons when the page loads, so a card
   // drawn after that would carry a candle that does nothing.
@@ -213,8 +191,8 @@ card:
     const why = reason
       ? `<div class="why-note">
           <div class="why-k">${whyLabel}</div>
-          <blockquote>&ldquo;${safeExcerpt}&rdquo;<cite>&mdash; ${whoLabel}</cite></blockquote>
-          ${reason.length > 230 ? `<details class="why-full"><summary>Read full note</summary><blockquote>&ldquo;${safeReason}&rdquo;<cite>&mdash; ${whoLabel}</cite></blockquote></details>` : ""}
+          <blockquote>&ldquo;${safeExcerpt}&rdquo;</blockquote>
+          ${reason.length > 230 ? `<details class="why-full"><summary>Read full note</summary><blockquote>&ldquo;${safeReason}&rdquo;</blockquote></details>` : ""}
           ${o.post ? `<a class="why-post" href="${o.post}" target="_blank" rel="noopener">Read ${o.who}&rsquo;s post <span class="arr">&rarr;</span></a>` : ""}
         </div>`
       : "";
@@ -232,7 +210,7 @@ card:
       <p class="iblurb">${o.blurb}</p>
       ${why}
       <div class="imeta">
-        <div class="iamt"><b>${fmt(o.amount)}</b><span>raised</span></div>
+        <div class="iamt"><b>${fmt(o.amount)}</b> <span>raised</span></div>
         <button type="button" class="tinylytics_kudos candle-kudos" data-path="/impact/${o.slug}/" title="Light a candle for ${escapeHTML(o.name)}" aria-label="Light a candle for ${escapeHTML(o.name)}">0</button>
       </div>
       <a class="go" href="${o.url}" target="_blank" rel="noopener" data-tinylytics-event="nonprofit.visit" data-tinylytics-event-value="${o.slug}">Visit <span class="arr">&rarr;</span></a>
@@ -276,8 +254,6 @@ card:
       : head;
     emptyEl.style.display = n ? 'none' : 'block';
     grid.style.display = n ? 'grid' : 'none';
-    grid.style.animation = 'none'; void grid.offsetWidth; grid.style.animation = 'fadeUp .4s ease';
-    updateFilterStory(list);
   }
 
   // ---- shareable filters: each control <-> a URL query param ----

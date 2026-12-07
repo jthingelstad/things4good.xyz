@@ -353,7 +353,6 @@ module.exports = (() => {
     { value: String(nonprofits.length), label: "Organizations supported" },
     { value: String(yearCount), label: "Years &amp; counting" },
     { value: "$" + site.pricePerCandle, label: "Per candle &middot; same as day one" },
-    { value: String(site.makers.length), label: "Things in the family" },
   ];
 
   // ---- the home impact-chart footer stats ----
