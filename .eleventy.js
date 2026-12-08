@@ -17,13 +17,29 @@ module.exports = function (eleventyConfig) {
   // heads: preorder, after, paused-sale, paused-count, closed. `orderFacts`
   // puts the order's own facts in the pills while it is open: the day it
   // closes, the price, and how the candles reach you.
+  //
+  // Once the sale is over (orders.saleOver) a card follows it as the pages
+  // do: `afterSale` in its front matter replaces what it says, and
+  // `saleFacts` stop naming the sale that has passed. While what's left is
+  // on sale online they are the order's facts; after that, next year's
+  // dates (site.nextSaleDates) when they're known.
   eleventyConfig.addFilter("cardFields", (card, site, orders) => {
     const shown = orders && orders.paused ? (orders.saleOn ? "paused-sale" : "paused-count") : orders && orders.window;
-    const c = card.windows ? { photo: card.photo, ...card.windows[shown] } : card;
+    const base = card.windows ? { photo: card.photo, ...card.windows[shown] } : card;
+    const over = Boolean(orders && orders.saleOver);
+    const c = over && base.afterSale ? { ...base, ...base.afterSale } : base;
+    const price = `$${site.pricePerCandle} a candle`;
+    const orderFacts = [`Order by ${orders && orders.closesDay}`, price, "Pickup or SPS delivery"];
     const facts = c.saleFacts
-      ? [site.saleDates, "Minneapolis", `$${site.pricePerCandle} a candle`]
+      ? !over
+        ? [site.saleDates, "Minneapolis", price]
+        : orders.open
+          ? orderFacts
+          : site.nextSaleDates
+            ? [`Next sale ${site.nextSaleDates}`, "Minneapolis", price]
+            : ["Minneapolis", price]
       : c.orderFacts && orders.open
-        ? [`Order by ${orders.closesDay}`, `$${site.pricePerCandle} a candle`, "Pickup or SPS delivery"]
+        ? orderFacts
         : [];
     return {
       kicker: c.kicker,
