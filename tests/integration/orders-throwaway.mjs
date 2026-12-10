@@ -43,10 +43,19 @@ const guardedFetch = async (url, init) => {
 const sql = async (query, args = []) =>
   (await grist('POST', `/docs/${copy}/sql`, { sql: query, args })).records.map((record) => record.fields);
 
-const setStock = (updates) =>
-  grist('PATCH', `/docs/${copy}/tables/Offerings/records`, {
+// Stock is the product's On hand: a Count in Stock_Changes sets it. Made and Adjustment are set too, for
+// the seat count, which still reads the Golden Ticket's offering.
+const setStock = async (updates) => {
+  await grist('PATCH', `/docs/${copy}/tables/Offerings/records`, {
     records: updates.map(({ offering, made, adjustment = 0 }) => ({ id: offering, fields: { Made: made, Adjustment: adjustment } }))
   });
+  for (const { offering, made, adjustment = 0 } of updates) {
+    const [row] = await sql('select Product as product, Sold as sold from Offerings where id = ?', [offering]);
+    await grist('POST', `/docs/${copy}/tables/Stock_Changes/records`, {
+      records: [{ fields: { Product: row.product, Kind: 'Count', Quantity: made + adjustment - (row.sold || 0), Note: 'Integration test' } }]
+    });
+  }
+};
 
 // Turnstile and Buttondown have their own unit tests; this file is about Grist.
 const passes = async () => ({ ok: true, codes: [] });
