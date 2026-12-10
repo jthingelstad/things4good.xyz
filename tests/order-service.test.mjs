@@ -140,6 +140,19 @@ const order = (over = {}) => ({
 });
 const parse = (response) => JSON.parse(response.body);
 
+test("left is the product's On hand when Grist has one, whatever the offering's own counts", () => {
+  const row = { eventId: 8, event: '2026 Holiday Market', id: 2, name: 'Winter Wonderland', type: 'Candle', price: 25, made: 0, adjustment: 0, sold: 3 };
+  const [counted] = toStock([{ ...row, onHand: 24 }]).products;
+  assert.equal(counted.left, 24);
+  assert.equal(counted.limit, 24);
+  const [none] = toStock([{ ...row, onHand: 0 }]).products;
+  assert.equal(none.left, 0);
+  const [below] = toStock([{ ...row, onHand: -2 }]).products;
+  assert.equal(below.left, 0);
+  const [uncounted] = toStock([{ ...row, made: 10, onHand: null }]).products;
+  assert.equal(uncounted.left, 7);
+});
+
 test('closed: stock and order both answer 503 before any call to Grist', async () => {
   const { service, store } = setup({ orders: CLOSED });
   for (const event of [get(), post(order())]) {

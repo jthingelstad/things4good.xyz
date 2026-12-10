@@ -91,7 +91,9 @@ export function currentWindow({ window, closes } = {}, at = Date.now()) {
 
 // The form sells everything the current event offers (Jamie, 2026-11-07: "a full sales order method").
 // The Golden Ticket is behind goldenTicket, which went on once the Maker Night page's seat count followed
-// Grist (toSeats). Left is Made + Adjustment - Sold, never below zero. `limit` is the most one order can
+// Grist (toSeats). Left is the product's On hand in Grist (Jamie, 2026-12-10: stock is "just the candles we
+// have made that are in our house and not sold", whatever the event), never below zero. A product with no
+// On hand yet falls back to the offering's Made + Adjustment - Sold. `limit` is the most one order can
 // take: what is left, at most 24, and at most two Golden Tickets. A preorder candle has no count (left is
 // null), since it is poured to order. Nothing about any buyer is in here: Sold is one number per product.
 export function toStock(rows, { window = 'after', goldenTicket = false } = {}) {
@@ -101,7 +103,10 @@ export function toStock(rows, { window = 'after', goldenTicket = false } = {}) {
     .filter((row) => goldenTicket || row.type !== MAKER_NIGHT)
     .map((row) => {
       const poured = window === 'preorder' && row.type === CANDLE;
-      const left = Math.max(0, (Number(row.made) || 0) + (Number(row.adjustment) || 0) - (Number(row.sold) || 0));
+      const counted = row.onHand !== null && row.onHand !== undefined && Number.isFinite(Number(row.onHand));
+      const left = Math.max(0, counted
+        ? Number(row.onHand)
+        : (Number(row.made) || 0) + (Number(row.adjustment) || 0) - (Number(row.sold) || 0));
       const most = row.type === MAKER_NIGHT ? MAKER_NIGHT_PER_ORDER : LIMITS.lineQuantity;
       return {
         id: row.id,
@@ -495,7 +500,7 @@ export function gristStore({ apiKey, docId, fetch: fetchFn = fetch, base = 'http
       sql(
         'stock',
         `select e.id as eventId, e.Name as event, p.id as id, p.Name as name, p.Type as type,
-                o.Price as price, o.Made as made, o.Adjustment as adjustment, o.Sold as sold
+                o.Price as price, o.Made as made, o.Adjustment as adjustment, o.Sold as sold, p.On_Hand as onHand
            from Offerings o
            join Events e on e.id = o.Event
            join Products p on p.id = o.Product
