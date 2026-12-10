@@ -25,11 +25,10 @@ import {
   waitUntilStackCreateComplete,
   waitUntilStackUpdateComplete
 } from '@aws-sdk/client-cloudformation';
-import { InvokeCommand, LambdaClient, UpdateFunctionCodeCommand, waitUntilFunctionUpdatedV2 } from '@aws-sdk/client-lambda';
+import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda';
+import { uploadOrdersCode } from './orders-code.mjs';
 import { GetCallerIdentityCommand, STSClient } from '@aws-sdk/client-sts';
-import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { isOpen, WINDOWS } from '../infra/order-service.mjs';
@@ -182,23 +181,27 @@ writeFileSync(CONFIG, JSON.stringify(config, null, 2) + '\n');
 
 if (name === 'orders') {
   const FunctionName = outputs(await describe(StackName)).FunctionName;
-  const dir = mkdtempSync(join(tmpdir(), 't4g-orders-'));
-  try {
-    copyFileSync('infra/order-service.mjs', join(dir, 'index.mjs'));
-    execFileSync('zip', ['-q', '-X', 'code.zip', 'index.mjs'], { cwd: dir });
-    const lambda = new LambdaClient({ region });
-    await lambda.send(new UpdateFunctionCodeCommand({ FunctionName, ZipFile: readFileSync(join(dir, 'code.zip')) }));
-    await waitUntilFunctionUpdatedV2({ client: lambda, maxWaitTime: 120 }, { FunctionName });
-    console.log(`${FunctionName}: code uploaded`);
+  const lambda = new LambdaClient({ region });
+  {
+    const uploaded = await uploadOrdersCode(lambda, { FunctionName });
+    console.log(`${FunctionName}: ${uploaded ? 'code uploaded' : 'code already live'}`);
     // One read from Grist, through the function, because nothing else here can read the secret.
-    const check = await lambda.send(new InvokeCommand({ FunctionName, Payload: JSON.stringify({ selfCheck: true }) }));
+    // Reserved concurrency is 1, so a buyer's request (or anyone's stock check) in flight answers 429: try again.
+    let check;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        check = await lambda.send(new InvokeCommand({ FunctionName, Payload: JSON.stringify({ selfCheck: true }) }));
+        break;
+      } catch (error) {
+        if (error.name !== 'TooManyRequestsException' || attempt >= 6) throw error;
+        await delay(5_000);
+      }
+    }
     const result = JSON.parse(Buffer.from(check.Payload).toString());
     console.log('Self-check:', JSON.stringify(result));
     if (!result.ok) {
       console.error('The function cannot take orders yet: it cannot read stock, or the secret has no Turnstile key. Put the keys in it (AGENTS.md, "Order service").');
       process.exitCode = 1;
     }
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
   }
 }
