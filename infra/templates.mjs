@@ -350,6 +350,13 @@ export const delivery = template(
                   Effect: 'Allow',
                   Action: ['cloudformation:DescribeStacks', 'cloudformation:GetTemplate'],
                   Resource: sub('arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${SiteStack}/*')
+                },
+                {
+                  // The order service's code goes out on merge too (scripts/deploy-orders-code.mjs): read it back,
+                  // replace it, wait for it. Not its settings, role or secret, which stay with `npm run infra -- orders`.
+                  Effect: 'Allow',
+                  Action: ['lambda:GetFunction', 'lambda:GetFunctionConfiguration', 'lambda:UpdateFunctionCode'],
+                  Resource: sub('arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:things4good-orders')
                 }
               ]
             }
