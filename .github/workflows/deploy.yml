@@ -85,3 +85,7 @@ jobs:
 
       - name: Publish to S3 and CloudFront
         run: npm run deploy:aws
+
+      # The order service's code, when it differs from what the function runs (scripts/orders-code.mjs).
+      - name: Order service code
+        run: node scripts/deploy-orders-code.mjs
