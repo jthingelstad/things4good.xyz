@@ -14,6 +14,8 @@ const fmt = (n) => n.toLocaleString("en-US");
 const round1 = (n) => Math.round(n * 10) / 10; // one decimal place
 const round10 = (n) => Math.round(n / 10) * 10; // nearest ten
 const pct = (n) => (n === null || n === undefined ? "" : n.toFixed(1) + "%");
+// Growth with its sign: +4.2% or −8.7% (a real minus), never "+-".
+const signedPct = (n) => (n === null ? "start" : (n < 0 ? "−" + pct(-n) : "+" + pct(n)));
 
 module.exports = (() => {
   const events = data.events;
@@ -69,7 +71,7 @@ module.exports = (() => {
       cumulative,
       cumulativeDisplay: fmt(cumulative),
       growthPct,
-      growthDisplay: growthPct === null ? "start" : "+" + growthPct.toFixed(1) + "%",
+      growthDisplay: signedPct(growthPct),
       deltaDollars: prevRaised === null ? null : e.raised - prevRaised,
       // stacked-bar segments
       eventsRaised,
@@ -166,7 +168,9 @@ module.exports = (() => {
               .map((o) => ({ path: eventPath(o), name: o.name, raisedDisplay: fmt(o.raised) }))
           : [],
         title: `${label} \u2014 Things 4 Good`,
-        description: `${label} raised $${fmt(e.raised)} for ${listNames(e.supported.map((s) => s.name))}. Who picked each one, and why.`,
+        description: e.supported.length
+          ? `${label} raised $${fmt(e.raised)} for ${listNames(e.supported.map((s) => s.name))}. Who picked each one, and why.`
+          : `${label} raised $${fmt(e.raised)}. Where it goes is still to be chosen.`,
         card: { kicker: label, name: headline, summary: takeaway, photo: "impact" },
       };
     });
@@ -297,7 +301,7 @@ module.exports = (() => {
     years: saleYears.map((y) => ({
       ...y,
       raisedDisplay: fmt(y.raised),
-      growthDisplay: y.growthPct === null ? "start" : "+" + pct(y.growthPct),
+      growthDisplay: signedPct(y.growthPct),
       transactionGrowthDisplay: y.transactionGrowthPct === null ? "start" : pct(y.transactionGrowthPct),
       raisedBarPct: Math.round((y.raised / maxSaleRaised) * 100),
       candleBarPct: Math.round((y.candlesSold / maxSaleCandles) * 100),
@@ -357,9 +361,10 @@ module.exports = (() => {
 
   // ---- the home impact-chart footer stats ----
   const footStats = [
-    { value: String(latest.candles), label: "Candles hand-poured in " + latestYear },
-    { value: String(latest.participants), label: "Folks who took part last year" },
-    { value: latest.growthDisplay, label: "Growth over the year before" },
+    // Totals that only ever go up (Jamie, 2026-12-16: growth read "+-8.7%" after 2026).
+    { value: fmt(totalCandles), label: "Total candles sold" },
+    { value: fmt(totalParticipants), label: "People who have participated" },
+    { value: fmt(burnHrs), label: "Hours of candlelight" },
   ];
 
   return {
