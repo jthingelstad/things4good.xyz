@@ -43,7 +43,7 @@ const preview = `https://${out.CloudFrontDomain}`;
 const plan = publishPlan(ROOT);
 const keys = new Set(plan.map((file) => file.key));
 const required = [
-  'index.html', '404.html', 'styles.css', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'llms.txt',
+  'index.html', '404.html', 'styles.css', 'favicon.png', 'robots.txt', 'sitemap.xml', 'llms.txt',
   'impact/index.html', 'stats/index.html', 'preorder/index.html', 'faq/index.html'
 ];
 const absent = required.filter((key) => !keys.has(key));

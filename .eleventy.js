@@ -83,8 +83,9 @@ module.exports = function (eleventyConfig) {
   // Copy the stylesheet straight through to the site root.
   eleventyConfig.addPassthroughCopy({ "src/styles.css": "styles.css" });
 
-  // Copy the browser favicon to the site root.
-  eleventyConfig.addPassthroughCopy("src/favicon.svg");
+  // Copy the browser favicon and the iPhone home-screen icon to the site root.
+  eleventyConfig.addPassthroughCopy("src/favicon.png");
+  eleventyConfig.addPassthroughCopy("src/apple-touch-icon.png");
 
   // Copy robots.txt to the site root.
   eleventyConfig.addPassthroughCopy("src/robots.txt");

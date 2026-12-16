@@ -46,7 +46,7 @@ test("every kind of file the build writes has its own type", () => {
   assert.equal(contentTypeFor("sitemap.xml"), "application/xml; charset=utf-8");
   assert.equal(contentTypeFor("llms.txt"), "text/plain; charset=utf-8");
   assert.equal(contentTypeFor("robots.txt"), "text/plain; charset=utf-8");
-  assert.equal(contentTypeFor("favicon.svg"), "image/svg+xml");
+  assert.equal(contentTypeFor("favicon.png"), "image/png");
   assert.equal(contentTypeFor("images/cards/home.jpg"), "image/jpeg");
   assert.equal(contentTypeFor("images/family/JAMIE.JPG"), "image/jpeg");
   assert.equal(contentTypeFor("images/logos/oceanites.png"), "image/png");

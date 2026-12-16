@@ -61,7 +61,7 @@ Eleventy config lives in `.eleventy.js`. Key conventions it sets:
 - Input is `src/`, output is `_site/` (git-ignored). Includes in `src/_includes`, data in `src/_data`.
 - Both HTML and Markdown render through **Nunjucks** (`htmlTemplateEngine` / `markdownTemplateEngine` are `njk`).
 - `base.njk` links `/styles.css?v=<hash>` (the `assetVersion` filter), because browsers keep the stylesheet a while (five minutes, `scripts/publish-plan.mjs`; GitHub Pages, the host until 2026-10-27, gave it ten). Without the hash, a fresh page arrived with last deploy's stylesheet and the candles drew as bare grey buttons (10-25). CloudFront's cache key ignores the query, so the hash only steers browsers; each deploy clears CloudFront.
-- `src/styles.css`, `src/favicon.svg`, `src/robots.txt`, and anything under `src/images/` are passthrough-copied to the site root unchanged. `src/images/README.md` is explicitly ignored from the build.
+- `src/styles.css`, `src/favicon.png`, `src/apple-touch-icon.png`, `src/robots.txt`, and anything under `src/images/` are passthrough-copied to the site root unchanged. `src/images/README.md` is explicitly ignored from the build.
 
 ### Templating
 
