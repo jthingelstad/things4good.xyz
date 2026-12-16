@@ -95,12 +95,14 @@ export function currentWindow({ window, closes } = {}, at = Date.now()) {
 // have made that are in our house and not sold", whatever the event), never below zero. A product with no
 // On hand yet falls back to the offering's Made + Adjustment - Sold. `limit` is the most one order can
 // take: what is left, at most 24, and at most two Golden Tickets. A preorder candle has no count (left is
-// null), since it is poured to order. Nothing about any buyer is in here: Sold is one number per product.
+// null), since it is poured to order. A product ticked Hide on site in Grist (the Puzzle) is left off,
+// so it can be neither shown nor ordered. Nothing about any buyer is in here: Sold is one number per product.
 export function toStock(rows, { window = 'after', goldenTicket = false } = {}) {
   const events = new Set(rows.map((row) => row.event));
   if (events.size > 1) throw new StepError('stock', 'more than one current event');
   const products = rows
     .filter((row) => goldenTicket || row.type !== MAKER_NIGHT)
+    .filter((row) => !row.hidden)
     .map((row) => {
       const poured = window === 'preorder' && row.type === CANDLE;
       const counted = row.onHand !== null && row.onHand !== undefined && Number.isFinite(Number(row.onHand));
@@ -506,7 +508,8 @@ export function gristStore({ apiKey, docId, fetch: fetchFn = fetch, base = 'http
       sql(
         'stock',
         `select e.id as eventId, e.Name as event, p.id as id, p.Name as name, p.Type as type,
-                o.Price as price, o.Made as made, o.Adjustment as adjustment, o.Sold as sold, p.On_Hand as onHand
+                o.Price as price, o.Made as made, o.Adjustment as adjustment, o.Sold as sold, p.On_Hand as onHand,
+                p.Hide_on_site as hidden
            from Offerings o
            join Events e on e.id = o.Event
            join Products p on p.id = o.Product

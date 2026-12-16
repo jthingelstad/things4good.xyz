@@ -188,6 +188,19 @@ test('stock lists a counted product at zero as sold out, and leaves an uncounted
   assert.equal(body.products.some((p) => p.name === 'Charcoal Rose XL'), false);
 });
 
+test('stock leaves off a product ticked Hide on site, and an order for it is refused', async () => {
+  const puzzle = { eventId: 7, event: '2026 Candle Sale', id: 17, name: 'Puzzle', type: 'Other', price: 25, made: 4, adjustment: 0, sold: 0, onHand: 4, hidden: 1 };
+  const { service } = setup({ extra: [puzzle] });
+  const body = parse(await service.handle(get()));
+  assert.equal(body.products.some((p) => p.id === 17), false);
+  assert.ok(body.products.length > 0);
+  const refused = setup({ extra: [puzzle] });
+  const response = await refused.service.handle(post(order({ items: [{ product: 17, quantity: 1 }] })));
+  assert.equal(response.statusCode, 422);
+  assert.equal(parse(response).error, 'unknown-product');
+  assert.deepEqual(writesIn(refused.store), []);
+});
+
 test('stock before the sale: regular candles have no count, the rest are capped, and Golden Tickets wait for their switch', async () => {
   const body = parse(await setup({ orders: PREORDER }).service.handle(get()));
   assert.equal(body.window, 'preorder');
