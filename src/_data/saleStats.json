@@ -240,7 +240,8 @@
         { "name": "Burnt Cinnamon", "sold": 15, "made": 24, "left": 9, "type": "12 oz" },
         { "name": "Sweet Tooth", "sold": 10, "made": 23, "left": 13, "type": "12 oz" }
       ],
-      "lidsSold": 16
+      "lidsSold": 16,
+      "note": "The first year with an online order form, plus Burnt Cinnamon, Sweet Tooth and the Golden Ticket for Maker Night."
     }
   ],
   "milestones": [
