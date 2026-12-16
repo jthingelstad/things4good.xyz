@@ -192,13 +192,6 @@
         { "name": "XL True North", "sold": 7, "made": 8, "left": 1, "type": "24 oz" }
       ],
       "note": "The sale added XL candles, lids, Charcoal Rose, T4G Labs, and Rekindled."
-    }
-  ],
-  "milestones": [
-    {
-      "label": "1,000th candle",
-      "year": 2025,
-      "detail": "The 196th candle of the 2025 sale was the 1,000th candle sold overall, in the 40th transaction of the event."
     },
     {
       "year": 2026,
@@ -248,6 +241,13 @@
         { "name": "Sweet Tooth", "sold": 10, "made": 23, "left": 13, "type": "12 oz" }
       ],
       "lidsSold": 16
+    }
+  ],
+  "milestones": [
+    {
+      "label": "1,000th candle",
+      "year": 2025,
+      "detail": "The 196th candle of the 2025 sale was the 1,000th candle sold overall, in the 40th transaction of the event."
     }
   ],
   "materialCost": {
