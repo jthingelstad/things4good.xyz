@@ -247,9 +247,10 @@ card:
       const most = orElse(p.limit, Math.min(orElse(p.left, LINE_MAX), LINE_MAX));
       row.querySelector("[data-more]").disabled = sending || atMax || q >= most;
       const notes = [];
-      if (p.left === 0) notes.push("All gone");
+      // A sold-out candle stays on the list, greyed with a Sold out stamp (Jamie, 2026-12-16: "show the
+      // candles that we had for sale but are at ZERO"). The stamp is the row's word for it.
       // Counts down as the buyer adds to the cart, on this page only (Jamie, 2026-11-09).
-      else if (p.left !== null && (current === "after" || p.left - q < LOW)) notes.push(`${p.left - q} available`);
+      if (p.left !== null && p.left > 0 && (current === "after" || p.left - q < LOW)) notes.push(`${p.left - q} available`);
       if (p.left !== null && most > 0 && most < Math.min(p.left, LINE_MAX)) notes.push(`${most} per order`);
       row.querySelector(".order-left").textContent = notes.map((note) => ` · ${note}`).join("");
       row.classList.toggle("is-out", most === 0);
@@ -264,7 +265,8 @@ card:
     const known = GROUPS.map(([type]) => type);
     const groups = [...GROUPS, ...[...new Set(products.map((p) => p.type))].filter((t) => !known.includes(t)).map((t) => [t, t])];
     for (const [type, title] of groups) {
-      const list = products.filter((p) => p.type === type);
+      // Sold-out ones go to the end of their group, so what can still be ordered comes first.
+      const list = products.filter((p) => p.type === type).sort((a, b) => (a.left === 0) - (b.left === 0));
       if (!list.length) continue;
       box.append(el("h2", "order-group", title));
       for (const p of list) {
@@ -288,7 +290,7 @@ card:
         less.addEventListener("click", () => { cart.set(p.id, Math.max(0, (cart.get(p.id) || 0) - 1)); refresh(); });
         more.addEventListener("click", () => { cart.set(p.id, (cart.get(p.id) || 0) + 1); refresh(); });
         stepper.append(less, qty, more);
-        row.append(pic, about, stepper);
+        row.append(pic, about, stepper, el("span", "order-stamp", "Sold out"));
         box.append(row);
       }
     }
