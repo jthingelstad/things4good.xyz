@@ -1105,11 +1105,11 @@ em.it { font-style: italic; }
 .order-group { font-family: var(--label); font-weight: 400; font-size: 1.5rem; margin: 28px 0 6px; }
 .order-group:first-child { margin-top: 0; }
 .order-row { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
-/* Sold out (Jamie, 2026-12-16): the row stays, greyed, and a typewriter stamp takes the stepper's place. */
+/* Sold out (Jamie, 2026-12-16): the row stays, greyed, and a typewriter stamp in the labels' black ink takes the stepper's place (makers' colours are for who picked what). */
 .order-row.is-out .order-art { filter: grayscale(1); opacity: .5; }
 .order-row.is-out .order-about { opacity: .55; }
 .order-row.is-out .order-stepper { visibility: hidden; }
-.order-stamp { display: none; grid-column: 3; grid-row: 1; justify-self: center; font-family: var(--label); font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--berry-d); border: 2px solid var(--berry); border-radius: var(--radius); padding: 3px 10px; transform: rotate(-8deg); }
+.order-stamp { display: none; grid-column: 3; grid-row: 1; justify-self: center; font-family: var(--label); font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); padding: 3px 10px; transform: rotate(-8deg); }
 .order-row.is-out .order-stamp { display: block; }
 .order-art { width: 60px; height: 60px; border-radius: 4px; background: var(--paper-2); overflow: hidden; display: grid; place-items: center; }
 .order-art img { width: 100%; height: 100%; object-fit: contain; }
