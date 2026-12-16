@@ -22,15 +22,18 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
   <div class="wrap">
     <div class="lineup">
       {% for scent in candles.scents %}
-      <article class="lineup-card" id="{{ scent.slug }}">
+      <article class="lineup-card" id="{{ scent.slug }}" data-scent="{{ scent.name }}">
         <div class="lineup-mark" aria-hidden="true"><b>Things 4 Good</b><span>Candles</span></div>
         {% if scent.art %}<div class="lineup-art"><img src="{{ scent.art }}" alt="Mazie’s hand-drawn {{ scent.name }} label" loading="lazy" decoding="async" /></div>{% else %}<div class="lineup-art lineup-art--secret lineup-art--new" aria-hidden="true"><span>New</span></div>{% endif %}
         <div class="lineup-body">
           <h2>{{ scent.name }}</h2>
           <p>{{ scent.description }}</p>
           <div class="lineup-foot">
+            <span class="lineup-stock" hidden></span>
+            <div>
             <span>${{ site.makerNightDonation if scent.makerNight else site.pricePerCandle }} donation</span>
             {% if scent.makerNight and site.makerNight %}<span><a href="/maker-night/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">About Maker Night &rarr;</a></span>{% endif %}
+            </div>
           </div>
         </div>
       </article>
@@ -42,7 +45,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
         <div class="lineup-body">
           <h2>Still under wraps</h2>
           <p>A couple of new scents are staying secret until the sale. Come smell them first.</p>
-          <div class="lineup-foot"><span>Revealed {{ site.saleDates | safe }}</span></div>
+          <div class="lineup-foot"><div><span>Revealed {{ site.saleDates | safe }}</span></div></div>
         </div>
       </article>
       {% endif %}
@@ -90,4 +93,23 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
   </div>
 </section>
 
+{# While the order form is open, each card says how many are left, from the same /api/stock the order page reads. Closed or unreachable, the cards say nothing. A scent's own candle wins over its XL or Maker Night version. #}
+<script>
+(async () => {
+  const response = await fetch("/api/stock").catch(() => null);
+  if (!response || !response.ok) return;
+  const stock = await response.json().catch(() => null);
+  if (!stock || !Array.isArray(stock.products)) return;
+  for (const card of document.querySelectorAll(".lineup-card[data-scent]")) {
+    const matches = stock.products.filter((p) => p.name === card.dataset.scent && typeof p.left === "number");
+    const product = matches.find((p) => p.type === "Candle") || matches[0];
+    const tag = card.querySelector(".lineup-stock");
+    if (!product || !tag) continue;
+    const left = Math.max(0, product.left);
+    tag.textContent = left === 0 ? "Sold out" : left <= 3 ? `Only ${left} left` : `${left} left`;
+    tag.classList.toggle("is-out", left === 0);
+    tag.hidden = false;
+  }
+})();
+</script>
 {% endblock %}
