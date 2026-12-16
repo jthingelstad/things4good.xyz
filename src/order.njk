@@ -312,7 +312,7 @@ card:
     const stock = await response.json();
     if (stock.window && stock.window !== current) showWindow(stock.window);
     products = stock.products;
-    if (!products.length) return say("We’re all sold out. Thank you, everyone!");
+    if (!products.some((p) => p.limit > 0)) return say("We’re all sold out. Thank you, everyone!");
     say("");
     form.hidden = false;
     draw();

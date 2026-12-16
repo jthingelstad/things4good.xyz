@@ -24,8 +24,8 @@ const ROWS = [
 ];
 
 // A pretend Grist: the store's named calls over arrays, recording every call.
-function fakeStore({ people = [], fail = {} } = {}) {
-  const rows = ROWS.map((row) => ({ ...row }));
+function fakeStore({ people = [], fail = {}, extra = [] } = {}) {
+  const rows = [...ROWS, ...extra].map((row) => ({ ...row }));
   const state = { people: people.map((p) => ({ ...p })), orders: [], lines: [], calls: [] };
   const record = (name, fn) => async (...args) => {
     state.calls.push(name);
@@ -90,8 +90,8 @@ const PREORDER = { window: 'preorder', closes: CLOSES, causes: CAUSES };
 const CLOSED = { window: 'closed' };
 
 // Turnstile passes any token but 'bad'; the list adds everyone. Each records what it was asked.
-function setup({ orders = AFTER, people, fail, verify, subscribe } = {}) {
-  const store = fakeStore({ people, fail });
+function setup({ orders = AFTER, people, fail, verify, subscribe, extra } = {}) {
+  const store = fakeStore({ people, fail, extra });
   const logs = [];
   const clock = { time: 1_800_000_000_000 };
   const naps = [];
@@ -164,7 +164,7 @@ test('closed: stock and order both answer 503 before any call to Grist', async (
   assert.deepEqual(store.state.calls, []);
 });
 
-test('stock after the sale: quantities left, two Golden Tickets an order, nothing sold out, nothing about any buyer, cached a few minutes', async () => {
+test('stock after the sale: quantities left, two Golden Tickets an order, nothing uncounted at zero, nothing about any buyer, cached a few minutes', async () => {
   const { service } = setup();
   const response = await service.handle(get());
   assert.equal(response.statusCode, 200);
@@ -178,6 +178,14 @@ test('stock after the sale: quantities left, two Golden Tickets an order, nothin
     [['True North', 6, 6], ['Apple Of My Eye', 2, 2], ['Winter Wonderland XL', 1, 1], ['Candle Lid', 68, 24], ['Golden Ticket', 6, 2]]
   );
   for (const product of body.products) assert.deepEqual(Object.keys(product).sort(), ['id', 'left', 'limit', 'name', 'price', 'type']);
+});
+
+test('stock lists a counted product at zero as sold out, and leaves an uncounted one off', async () => {
+  const soldOut = { eventId: 7, event: '2026 Candle Sale', id: 7, name: 'Charcoal Rose', type: 'Candle', price: 25, made: 0, adjustment: 0, sold: 3, onHand: 0 };
+  const { service } = setup({ extra: [soldOut] });
+  const body = parse(await service.handle(get()));
+  assert.deepEqual(body.products.find((p) => p.id === 7), { id: 7, name: 'Charcoal Rose', type: 'Candle', price: 25, left: 0, limit: 0 });
+  assert.equal(body.products.some((p) => p.name === 'Charcoal Rose XL'), false);
 });
 
 test('stock before the sale: regular candles have no count, the rest are capped, and Golden Tickets wait for their switch', async () => {

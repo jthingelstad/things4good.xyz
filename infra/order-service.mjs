@@ -262,10 +262,16 @@ export function createService({
   const rules = (window) => ({ window, goldenTicket: orders.goldenTicket === true });
 
   const stockResponse = async (window) => {
-    const { event, products } = toStock(await store.readStock(), rules(window));
+    const rows = await store.readStock();
+    const { event, products } = toStock(rows, rules(window));
+    // A counted product at zero comes too, with limit 0: the page shows it greyed with a Sold out stamp
+    // (Jamie, 2026-12-16: "show the candles that we had for sale but are at ZERO"). One with no count
+    // (never made, or the sale's scent-not-recorded line) stays off. The order route still refuses any
+    // quantity over what is left.
+    const counted = new Set(rows.filter((row) => row.onHand !== null && row.onHand !== undefined).map((row) => row.id));
     return json(
       200,
-      { open: true, window, closes: orders.closes, event, products: products.filter((product) => product.limit > 0) },
+      { open: true, window, closes: orders.closes, event, products: products.filter((product) => product.limit > 0 || counted.has(product.id)) },
       STOCK_CACHE
     );
   };
