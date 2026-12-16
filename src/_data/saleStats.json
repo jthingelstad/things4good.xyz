@@ -199,6 +199,55 @@
       "label": "1,000th candle",
       "year": 2025,
       "detail": "The 196th candle of the 2025 sale was the 1,000th candle sold overall, in the 40th transaction of the event."
+    },
+    {
+      "year": 2026,
+      "raised": 8260,
+      "growthPct": -8.7,
+      "transactions": 75,
+      "transactionGrowthPct": 0.0,
+      "candlesSold": 278,
+      "paymentMethods": [
+        { "method": "Venmo", "count": 61 },
+        { "method": "Cash", "count": 4 },
+        { "method": "Zelle", "count": 4 },
+        { "method": "Check", "count": 2 },
+        { "method": "Apple Pay", "count": 1 }
+      ],
+      "orderDistribution": [
+        { "candles": 1, "transactions": 14 },
+        { "candles": 2, "transactions": 15 },
+        { "candles": 3, "transactions": 8 },
+        { "candles": 4, "transactions": 12 },
+        { "candles": 5, "transactions": 2 },
+        { "candles": 6, "transactions": 9 },
+        { "candles": 7, "transactions": 3 },
+        { "candles": 8, "transactions": 4 },
+        { "candles": 9, "transactions": 1 },
+        { "candles": 10, "transactions": 1 },
+        { "candles": 12, "transactions": 1 },
+        { "candles": 14, "transactions": 1 }
+      ],
+      "candlesMade": 450,
+      "candlesLeft": 175,
+      "scents": [
+        { "name": "Winter Wonderland", "sold": 46, "made": 73, "left": 27, "type": "12 oz" },
+        { "name": "True North", "sold": 34, "made": 54, "left": 20, "type": "12 oz" },
+        { "name": "Old Fashioned", "sold": 27, "made": 53, "left": 26, "type": "12 oz" },
+        { "name": "Charcoal Rose", "sold": 20, "made": 33, "left": 13, "type": "12 oz" },
+        { "name": "Tea Time", "sold": 25, "made": 28, "left": 3, "type": "12 oz" },
+        { "name": "Pumpkin Pie", "sold": 13, "made": 24, "left": 11, "type": "12 oz" },
+        { "name": "Oh My Darling", "sold": 18, "made": 24, "left": 6, "type": "12 oz" },
+        { "name": "Apple Of My Eye", "sold": 22, "made": 24, "left": 2, "type": "12 oz" },
+        { "name": "Just Crackle", "sold": 13, "made": 24, "left": 11, "type": "12 oz" },
+        { "name": "Rekindled", "sold": 9, "made": 26, "left": 17, "type": "12 oz" },
+        { "name": "T4G Labs", "sold": 16, "made": 30, "left": 14, "type": "12 oz" },
+        { "name": "Winter Wonderland XL", "sold": 6, "made": 9, "left": 3, "type": "24 oz" },
+        { "name": "True North XL", "sold": 1, "made": 1, "left": 0, "type": "24 oz" },
+        { "name": "Burnt Cinnamon", "sold": 15, "made": 24, "left": 9, "type": "12 oz" },
+        { "name": "Sweet Tooth", "sold": 10, "made": 23, "left": 13, "type": "12 oz" }
+      ],
+      "lidsSold": 16
     }
   ],
   "materialCost": {
