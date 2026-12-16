@@ -46,7 +46,7 @@ card:
       </details>
       <details class="qa">
         <summary data-tinylytics-event-value="choose">Can I choose which causes my money supports? <span class="ic" aria-hidden="true"></span></summary>
-        <div class="ans">Yes, that&rsquo;s the whole idea! Each year the four of us each pick a cause we care about, and you decide how to split your donation across them. Support one, support all four, or ask for a specific split. Some folks do. (Choosing is for purchases at the sale. Online orders are divided evenly.) Want to see who picked what over the years? Browse <a href="/impact/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">the full list</a>.</div>
+        <div class="ans">Yes, that&rsquo;s the whole idea! Each year the four of us each pick a cause we care about, and you decide how to split your donation across them. Support one, support all four, or ask for a specific split. Some folks do. (An uneven split is for purchases at the sale. Online orders are divided evenly across the causes you leave checked on the form.) Want to see who picked what over the years? Browse <a href="/impact/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">the full list</a>.</div>
       </details>
       <details class="qa">
         <summary data-tinylytics-event-value="preorder">Can I preorder candles? <span class="ic" aria-hidden="true"></span></summary>
@@ -59,12 +59,12 @@ card:
       </details>
       {% endif %}
       <details class="qa">
-        <summary data-tinylytics-event-value="when-where">When and where is the 2026 sale? <span class="ic" aria-hidden="true"></span></summary>
-        <div class="ans">Saturday, <b>November 7</b> and Sunday, <b>November 8, 2026</b>, in Minneapolis. Hours and the address come by email: <a href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="faq-when" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:none">choose Candle Fundraiser updates</a>, or <a href="mailto:{{ site.email }}" style="color:var(--marigold-d);font-weight:600;text-decoration:none">email Jamie</a>.</div>
+        <summary data-tinylytics-event-value="when-where">When and where is the next sale? <span class="ic" aria-hidden="true"></span></summary>
+        <div class="ans">The 2026 sale is done. The next one is <b>{{ site.nextSaleDates }}</b>, in Minneapolis. Hours and the address come by email: <a href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="faq-when" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:none">choose Candle Fundraiser updates</a>, or <a href="mailto:{{ site.email }}" style="color:var(--marigold-d);font-weight:600;text-decoration:none">email Jamie</a>.</div>
       </details>
       <details class="qa">
         <summary data-tinylytics-event-value="growth">How has the fundraiser grown? <span class="ic" aria-hidden="true"></span></summary>
-        <div class="ans">Every year so far! We started at $4,757 in 2021 and reached $9,048 in 2025, our biggest year yet and up 29.1% from the year before. Thank you! The whole five-year story, candle counts and all, is on the <a href="/stats/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">Numbers page</a>. After every sale Jamie posts the results and the math on the <a href="{{ site.blogUrl }}" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:none">blog</a> after every sale.</div>
+        <div class="ans">{% set leap = metrics.records.biggestLeap %}{% set best = metrics.records.biggestYear %}{% set sales = metrics.perYear %}A lot! We started at ${{ (sales | first).raisedDisplay }} in {{ (sales | first).year }}. Our biggest sale so far was {{ best.year }} at {{ best.raisedDisplay }}, up {{ leap.growthDisplay | replace('+', '') }} from the year before, and the {{ (sales | last).year }} sale raised ${{ (sales | last).raisedDisplay }}. Thank you! The story of all {{ metrics.yearCount }} years, candle counts and all, is on the <a href="/stats/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">Numbers page</a>. After every sale Jamie posts the results and the math on the <a href="{{ site.blogUrl }}" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:none">blog</a>.</div>
       </details>
     </div>
 

@@ -43,7 +43,7 @@ card:
       <div class="ops-card"><div class="k">{{ ops.totals.transactions }}</div><div class="l">Transactions</div><p>Across {{ ops.years | length }} weekends of orders, preorders, pickup, and the occasional extra.</p></div>
       <div class="ops-card"><div class="k">{{ ops.totals.avgCandlesPerTransaction }}</div><div class="l">Candles per transaction</div><p>Handy for figuring out how many vessels, how much wax and how much scent to order.</p></div>
       <div class="ops-card"><div class="k">{{ ops.totals.venmoShareDisplay }}</div><div class="l">All-time Venmo share</div><p>{{ ops.totals.venmoCount }} of {{ ops.totals.paymentCount }} recorded payments.</p></div>
-      <div class="ops-card"><div class="k">{{ ops.latest.lidsSold }}</div><div class="l">Lids sold in {{ ops.latest.year }}</div><p>A new add-on that mostly helped gift purchases.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.latest.lidsSold }}</div><div class="l">Lids sold in {{ ops.latest.year }}</div><p>Our wood lids, new in 2025, mostly go with gift purchases.</p></div>
       <div class="ops-card"><div class="k">{{ ops.totals.latestLeft }}</div><div class="l">Candles left after {{ ops.latest.year }}</div><p>{{ ops.latest.candlesSold }} sold from {{ ops.latest.candlesMade }} prepared.</p></div>
     </div>
   </div>
@@ -53,8 +53,8 @@ card:
 <section class="section section--paper2" id="growth">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="t">It keeps growing, just not evenly.</h2>
-      <p class="lead">Dollars raised have gone up every year, but candles and transactions each tell a slightly different story.</p>
+      <h2 class="t">It has grown, just not evenly.</h2>
+      <p class="lead">Dollars raised went up every year through 2025, and 2026 came in a little under. Candles and transactions each tell a slightly different story.</p>
     </div>
 
     <div class="year-grid">
@@ -141,7 +141,7 @@ card:
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">Scents are the hardest thing to predict.</h2>
-      <p class="lead">In {{ ops.latest.year }} we added more products: Charcoal Rose, T4G Labs, Rekindled, XL candles and lids. This is where the sale starts to look like a tiny retail store.</p>
+      <p class="lead">In 2025 we added Charcoal Rose, T4G Labs, Rekindled, XL candles and lids, and in 2026 Burnt Cinnamon, Sweet Tooth and the Golden Ticket. This is where the sale starts to look like a tiny retail store.</p>
     </div>
 
     <div class="inventory-layout">
@@ -168,12 +168,12 @@ card:
       </div>
 
       <div class="learn-card">
-        <h3>Adding more products completely broke our checkout!</h3>
+        <h3>In 2025, adding more products completely broke our checkout!</h3>
         <p>XL candles, lids, T4G Labs and Rekindled made the sale more interesting, but our tracking sheets couldn&rsquo;t keep up. Jamie realized it on Saturday and <a href="https://www.thingelstad.com/2025/11/09/realized-we-had-some-big.html" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:none">redid them for Sunday</a>, and that was so much better.</p>
         <ul>
           <li><b>{{ ops.topLatestScent.sold }}</b> {{ ops.topLatestScent.name }} candles sold.</li>
-          <li><b>{{ ops.latest.lidsSold }}</b> lids sold as a new add-on.</li>
-          <li><b>{{ ops.totals.latestLeft }}</b> candles left after the sale.</li>
+          <li><b>{{ ops.latest.lidsSold }}</b> lids sold in {{ ops.latest.year }}.</li>
+          <li><b>{{ ops.totals.latestLeft }}</b> candles left after the {{ ops.latest.year }} sale.</li>
         </ul>
       </div>
     </div>

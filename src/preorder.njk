@@ -28,7 +28,7 @@ card:
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">{% if orders.saleOver %}Order what&rsquo;s left.{% else %}Order before the sale.{% endif %}</h2>
-      <p class="lead">Lots of people buy candles as gifts, and ordering ahead sets your scents aside before anything sells out. {% if orders.open %}The <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="preorder-head" style="color:var(--marigold-d);font-weight:600;text-decoration:none">order form</a> is open through {{ orders.closesDay }}.{% else %}Online orders open about a week before the sale, and subscribers hear first.{% endif %} Just getting a couple? Come by the sale, no order needed.{% if not orders.goldenTicket %} Golden Tickets are at the sale, or email us to set one aside.{% endif %}</p>
+      <p class="lead">{% if orders.saleOver %}Lots of people buy candles as gifts, and the ones left from the sale are ready now. {% else %}Lots of people buy candles as gifts, and ordering ahead sets your scents aside before anything sells out. {% endif %}{% if orders.open %}The <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="preorder-head" style="color:var(--marigold-d);font-weight:600;text-decoration:none">order form</a> is open through {{ orders.closesDay }}.{% else %}Online orders open about a week before the sale, and subscribers hear first.{% endif %}{% if not orders.saleOver %} Just getting a couple? Come by the sale, no order needed.{% endif %}{% if not orders.goldenTicket %} Golden Tickets are at the sale, or email us to set one aside.{% endif %}</p>
     </div>
 
     <div class="steps">
@@ -41,8 +41,10 @@ card:
       </div>
       <div class="step">
         <div class="num">2</div>
-        <h3>We pour &amp; prep</h3>
-        <p>We pour your candles, let them cure and add Mazie&rsquo;s labels, then set them aside with your name on them.</p>
+        {% if orders.saleOver %}<h3>We set them aside</h3>
+        <p>We pull your candles from what&rsquo;s left and set them aside with your name on them.</p>
+        {% else %}<h3>We pour &amp; prep</h3>
+        <p>We pour your candles, let them cure and add Mazie&rsquo;s labels, then set them aside with your name on them.</p>{% endif %}
       </div>
       <div class="step">
         <div class="num">3</div>

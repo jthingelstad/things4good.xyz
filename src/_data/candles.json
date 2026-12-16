@@ -33,7 +33,7 @@
   ],
   "extras": [
     { "slug": "xl", "name": "XL candles", "donation": 50,
-      "description": "Our 24 oz size, in limited supply. See what we have at the sale." },
+      "description": "Our 24 oz size, in limited supply. See what we have on the order form." },
     { "slug": "candle-lid", "name": "Candle Lid", "donation": 10,
       "description": "Enhance your candles with beautiful thick wood candle lids. Helps preserve fragrance for longer." }
   ]
