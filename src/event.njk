@@ -45,7 +45,8 @@
 <section class="section" id="picks" style="padding-top:clamp(20px,3vw,32px)">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="t">{{ "Who picked each one, and why." if ev.hasNotes else ("Who picked each one." if ev.kind == "candle-sale" else "Where it went.") }}</h2>
+      <h2 class="t">{{ "Who picked each one, and why." if ev.hasNotes else ("Who picked each one." if ev.kind == "candle-sale" else ("Where it went." if ev.picks.length else "Where it goes.")) }}</h2>
+      {% if not ev.picks.length %}<p class="lead">We haven&rsquo;t chosen the non-profit for this one yet. It will be listed here once we do.</p>{% endif %}
     </div>
     <div class="picks{% if not ev.hasNotes %} picks--plain{% endif %}">
       {% for p in ev.picks %}{% if p.soon %}

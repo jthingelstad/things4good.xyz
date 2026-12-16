@@ -44,7 +44,7 @@ Each scent is a ${{ site.pricePerCandle }} donation unless noted.
 ## Sales
 
 {% for event in metrics.eventList -%}
-- [{{ event.name | safe }}](https://things4good.xyz/{{ event.path }}/){% if (event.year | string) not in event.name %} ({{ event.year }}){% endif %}: ${{ event.raisedDisplay }}{% if event.candles %} from {{ event.candles }} candles and {{ event.participants }} participants{% endif %}, for {{ event.orgCount }} {{ "non-profit" if event.orgCount == 1 else "non-profits" }}. {{ event.takeaway | safe }}
+- [{{ event.name | safe }}](https://things4good.xyz/{{ event.path }}/){% if (event.year | string) not in event.name %} ({{ event.year }}){% endif %}: ${{ event.raisedDisplay }}{% if event.candles %} from {{ event.candles }} candles and {{ event.participants }} participants{% endif %}, {% if event.orgCount %}for {{ event.orgCount }} {{ "non-profit" if event.orgCount == 1 else "non-profits" }}{% else %}with the non-profit still to be chosen{% endif %}. {{ event.takeaway | safe }}
 {% endfor %}
 ## Non-profits supported
 
