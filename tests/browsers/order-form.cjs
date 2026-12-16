@@ -302,7 +302,10 @@ S.validation = { order: [ok({ ok: true, total: 25 })], async run(x, page) {
 
 S.limits = { stock: stockOf((s) => { const xl = s.products.find((p) => p.id === ID.tnXL); xl.left = 0; xl.limit = 0; }), order: [ok({ ok: true })], async run(x, page) {
   await x.ready();
-  x.eq('sold-out XL says All gone', (await x.note(ID.tnXL)).trim(), '· All gone');
+  x.eq('sold-out XL has no count note', (await x.note(ID.tnXL)).trim(), '');
+  x.expect('sold-out XL shows the Sold out stamp', await page.$eval(`[data-product="${ID.tnXL}"] .order-stamp`, (s) => getComputedStyle(s).display !== 'none' && s.textContent === 'Sold out'), 'no stamp');
+  x.expect('sold-out XL hides its stepper', await page.$eval(`[data-product="${ID.tnXL}"] .order-stepper`, (s) => getComputedStyle(s).visibility === 'hidden'), 'stepper shown');
+  x.expect('sold-out XL is last of its group', await page.$eval(`[data-product="${ID.tnXL}"]`, (r) => !r.nextElementSibling || !r.nextElementSibling.classList.contains('order-row')), 'not last');
   x.expect('sold-out XL greyed', await page.$eval(`[data-product="${ID.tnXL}"]`, (r) => r.classList.contains('is-out')), 'no is-out');
   x.expect('sold-out XL + disabled', await x.moreDisabled(ID.tnXL), 'enabled');
   x.eq('golden ticket note', (await x.note(ID.golden)).trim(), '· 4 available · 2 per order');
