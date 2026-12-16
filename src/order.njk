@@ -78,7 +78,7 @@ card:
 <section class="section" id="order" style="padding-top:clamp(20px,3vw,32px)">
   <div class="wrap">
     <noscript><p class="order-message">This form needs JavaScript. Email <a href="mailto:{{ site.email }}">{{ site.email }}</a> and we&rsquo;ll take your order that way.</p></noscript>
-    <p class="order-message" id="order-status" role="status" aria-live="polite"{% if not orders.open %} hidden{% endif %}>{{ "Loading the scents&hellip;" if orders.preorder else "Checking what we have left&hellip;" }}</p>
+    <p class="order-message" id="order-status" role="status" aria-live="polite"{% if not orders.open %} hidden{% endif %}>{{ "Loading the scents…" if orders.preorder else "Checking what we have left…" }}</p>
 
     <form class="order-grid" id="order-form" hidden novalidate>
       <div id="order-products"></div>
