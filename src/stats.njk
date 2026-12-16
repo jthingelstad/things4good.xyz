@@ -77,8 +77,9 @@ card:
     <div class="insight-row">
       <div class="insight">
         <span class="k">Biggest dollar jump</span>
-        <b>{{ (ops.years | last).growthDisplay }}</b>
-        <p>{{ ops.latest.year }} raised ${{ ops.latest.raisedDisplay }}, even with fewer transactions than 2024.</p>
+        {% set leap = metrics.records.biggestLeap %}
+        <b>{{ leap.growthDisplay }}</b>
+        <p>{{ leap.year }} was up {{ leap.deltaDisplay }} on the year before.</p>
       </div>
       <div class="insight">
         <span class="k">1,000th candle</span>
