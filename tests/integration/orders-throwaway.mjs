@@ -31,6 +31,7 @@ const grist = async (method, path, body) => {
 };
 
 let copy; // The throwaway document's id.
+const TEST_EVENT = '2026 Candle Sale'; // The event whose products the tests below name.
 
 // Refuses to write to anything but the copy, including through a store handed the wrong id.
 const guardedFetch = async (url, init) => {
@@ -43,7 +44,7 @@ const guardedFetch = async (url, init) => {
 const sql = async (query, args = []) =>
   (await grist('POST', `/docs/${copy}/sql`, { sql: query, args })).records.map((record) => record.fields);
 
-// Stock is the product's On hand: a Count in Stock_Changes sets it. Made and Adjustment are set too, for
+// Stock is the product's On hand: a Counted row in Stock_Changes sets it (the choice was Count until 2026-12-22). Made and Adjustment are set too, for
 // the seat count, which still reads the Golden Ticket's offering.
 const setStock = async (updates) => {
   await grist('PATCH', `/docs/${copy}/tables/Offerings/records`, {
@@ -52,7 +53,7 @@ const setStock = async (updates) => {
   for (const { offering, made, adjustment = 0 } of updates) {
     const [row] = await sql('select Product as product, Sold as sold from Offerings where id = ?', [offering]);
     await grist('POST', `/docs/${copy}/tables/Stock_Changes/records`, {
-      records: [{ fields: { Product: row.product, Kind: 'Count', Quantity: made + adjustment - (row.sold || 0), Note: 'Integration test' } }]
+      records: [{ fields: { Product: row.product, Kind: 'Counted', Quantity: made + adjustment - (row.sold || 0), Note: 'Integration test' } }]
     });
   }
 };
@@ -117,6 +118,14 @@ before(async () => {
   assert.notEqual(copy, LIVE_DOC);
   store = gristStore({ apiKey: KEY, docId: copy, fetch: guardedFetch });
 
+  // The stock below is that sale's lineup, so on the copy that sale is the current event, whichever one
+  // the family has ticked in the real document (a holiday market, since 2026-12).
+  const events = await sql('select id, Name as name from Events');
+  assert.ok(events.some((event) => event.name === TEST_EVENT), 'the copy has no such event');
+  await grist('PATCH', `/docs/${copy}/tables/Events/records`, {
+    records: events.map((event) => ({ id: event.id, fields: { Is_Current: event.name === TEST_EVENT } }))
+  });
+
   const rows = await sql(
     `select o.id as offering, p.id as product, p.Name as name, o.Sold as sold
        from Offerings o join Products p on p.id = o.Product join Events e on e.id = o.Event
@@ -145,7 +154,7 @@ test('the copy really is a copy, and the guard would stop a write to the live do
   await assert.rejects(guardedFetch(`${API}/docs/${LIVE_DOC}/tables/Orders/records`, { method: 'POST', body: '{}' }), /live document/);
 });
 
-test('stock after the sale has no buyer data, caps Golden Tickets at two an order, and leaves out anything with none left', async () => {
+test('stock after the sale has no buyer data, caps Golden Tickets at two an order, and shows a counted product at zero as sold out', async () => {
   const response = await newService().handle(stockEvent);
   assert.equal(response.statusCode, 200);
   assert.match(response.headers['cache-control'], /s-maxage=/);
@@ -157,7 +166,11 @@ test('stock after the sale has no buyer data, caps Golden Tickets at two an orde
     (({ left, limit }) => ({ left, limit }))(products.find((p) => p.name === 'Golden Ticket')),
     { left: 6, limit: 2 }
   );
-  assert.ok(!names.includes('Charcoal Rose XL'));
+  // Counted and at zero: listed, with nothing to order (Jamie, 2026-12-16).
+  assert.deepEqual(
+    (({ left, limit }) => ({ left, limit }))(products.find((p) => p.name === 'Charcoal Rose XL')),
+    { left: 0, limit: 0 }
+  );
   assert.equal(products.find((p) => p.name === 'Winter Wonderland XL').left, 1);
   assert.equal(products.find((p) => p.name === 'True North').left, 40);
   assert.equal(products.find((p) => p.name === 'True North').price, 25);
@@ -220,7 +233,7 @@ test('causes: every one kept leaves Causes blank, fewer land as Grist choices', 
   assert.deepEqual(causesIn((await orderRow(two.requestId)).Causes), [CAUSES[1], CAUSES[3]]);
 });
 
-test('SPS delivery shows on Later delivery', async () => {
+test('SPS delivery is marked for later delivery', async () => {
   const typed = buyer({ fulfillment: 'SPS delivery', items: [{ product: offerings['Tea Time'].product, quantity: 1 }] });
   assert.equal((await newService().handle(orderEvent(typed))).statusCode, 200);
   const row = await orderRow(typed.requestId);
@@ -374,7 +387,10 @@ test('the last candle goes to the first buyer; the next one is told', async () =
   assert.equal(second.statusCode, 409);
   assert.equal(JSON.parse(second.body).short[0].left, 0);
   const stock = JSON.parse((await newService().handle(stockEvent)).body).products;
-  assert.ok(!stock.some((p) => p.name === 'Winter Wonderland XL'));
+  assert.deepEqual(
+    (({ left, limit }) => ({ left, limit }))(stock.find((p) => p.name === 'Winter Wonderland XL')),
+    { left: 0, limit: 0 }
+  );
 });
 
 test('the order shows on the pick-list formulas, and an unpaid one holds stock', async () => {
