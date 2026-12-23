@@ -76,7 +76,12 @@ const server = http.createServer((req, res) => {
   if (file.endsWith('.html') && scn) {
     // The test key for the scenario, and an open build window whatever site.json says today, so the
     // page asks the stub for stock (a shut build never calls the service). The stub's window wins.
-    body = Buffer.from(body.toString('utf8').replaceAll(SITE_KEY, KEYS[scn.key || 'pass']).replace(/const BUILT = "[a-z]+";/, 'const BUILT = "preorder";'));
+    // A build closed for the season hides the order section and shows the sign-up form, which has a
+    // Turnstile widget of its own, and the shut buttons, so all three go back to how an open build has them.
+    body = Buffer.from(body.toString('utf8').replaceAll(SITE_KEY, KEYS[scn.key || 'pass']).replace(/const BUILT = "[a-z]+";/, 'const BUILT = "preorder";')
+      .replace(/(<section [^>]*id="order"[^>]*?) hidden>/, '$1>')
+      .replace('data-window="closed">', 'data-window="closed" hidden>')
+      .replace('id="order-shut">', 'id="order-shut" hidden>'));
   }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   res.end(body);
@@ -95,7 +100,7 @@ function tools(page, scn, t) {
   const ready = () => page.waitForSelector('#order-form:not([hidden]) [data-more]', { timeout: 20000 });
   const fill = async (o = {}) => {
     await page.fill('input[name=name]', o.name ?? 'Testy McTest');
-    await page.fill('input[name=email]', o.email ?? 'testy@example.com');
+    await page.fill('#order-form input[name=email]', o.email ?? 'testy@example.com');
     await page.fill('input[name=mobile]', o.mobile ?? '(612) 555-0100');
   };
   const errorText = () => page.evaluate(() => { const e = document.getElementById('order-error'); return e.hidden ? '' : e.textContent; });
@@ -285,13 +290,13 @@ S.validation = { order: [ok({ ok: true, total: 25 })], async run(x, page) {
   await page.click('#order-submit');
   x.eq('no name', await x.waitError(3000), 'We need your name.');
   await page.fill('input[name=name]', 'Testy');
-  await page.fill('input[name=email]', 'testy.example.com');
+  await page.fill('#order-form input[name=email]', 'testy.example.com');
   await page.click('#order-submit');
   x.eq('bad email', await x.waitError(3000), 'We need your email.');
-  await page.fill('input[name=email]', 'testy@example.com');
+  await page.fill('#order-form input[name=email]', 'testy@example.com');
   await page.fill('input[name=mobile]', '555-12');
   await page.click('#order-submit');
-  x.eq('short mobile', await x.waitError(3000), 'We need your mobile number, so we can follow up.');
+  x.eq('short mobile', await x.waitError(3000), 'We need your mobile number, in case we have to text you about your order.');
   x.eq('nothing sent', x.orders().length, 0);
   // Pressing Go/Enter in the last field submits, as a phone keyboard does.
   await page.fill('input[name=mobile]', '+1 612 555 0100');
@@ -417,11 +422,12 @@ S.closedOnOrder = { order: [{ status: 503, body: { open: false, window: 'paused'
 } };
 
 S.stockClosed = { stock: [{ status: 503, body: { open: false, window: 'closed' } }], async run(x, page) {
-  await page.waitForSelector('#order-shut:not([hidden])', { timeout: 15000 }).catch(() => {});
+  await page.waitForSelector('[data-window=closed]:not([hidden])', { timeout: 15000 }).catch(() => {});
   const shown = await page.$$eval('[data-window]', (h) => h.filter((e) => !e.hidden).map((e) => e.dataset.window));
   x.eq('closed heading', shown, ['closed']);
   x.eq('status cleared', await page.$eval('#order-status', (s) => s.hidden), true);
-  x.eq('no turnstile loaded', await page.$$eval('script[src*="turnstile"]', (s) => s.length), 0);
+  // The sign-up form that shows instead loads its own check; the order form's never does.
+  x.eq('no order check loaded', await page.$$eval('script[src*="onOrderCheck"]', (s) => s.length), 0);
 } };
 
 S.stockError = { stock: [{ status: 500, body: { error: 'server' } }], async run(x, page) {
