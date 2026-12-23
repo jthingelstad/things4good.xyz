@@ -55,8 +55,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HOUR = 3_600_000;
 const FULFILLMENT = new Set(['Pickup', 'SPS delivery']);
-// Grist's Order type names the phase (Jamie, 2026-11-09): Pre event, Event (the default, sale-day rows), Post event.
-const ORDER_TYPE = { preorder: 'Pre event', after: 'Post event' };
+// Grist's Where sold: every order here is Online. "At the event" is its default, for rows typed in at a sale.
+const WHERE_SOLD = 'Online';
+// Grist's Getting it by. A preorder is picked up at the sale; after it, buyers come to the family for theirs.
+// Its keys are the two windows that take orders (isOpen).
+const PICKUP = { preorder: 'Pickup at an event', after: 'Pickup from us' };
 const STOCK_CACHE = 'public, max-age=60, s-maxage=300';
 
 // The widget is set to these hosts in Cloudflare; a token solved anywhere else is refused here too.
@@ -90,7 +93,7 @@ export function formatMobile(value) {
 // An open window whose closing time is missing or unreadable is not open.
 export const WINDOWS = Object.freeze(['preorder', 'paused', 'after', 'closed']);
 const AFTERWARDS = { preorder: 'paused', after: 'closed' };
-export const isOpen = (window) => Object.hasOwn(ORDER_TYPE, window);
+export const isOpen = (window) => Object.hasOwn(PICKUP, window);
 
 export function currentWindow({ window, closes } = {}, at = Date.now()) {
   if (!WINDOWS.includes(window)) return 'closed';
@@ -387,9 +390,9 @@ export function createService({
         Event: stock.eventId,
         Person: personId,
         Name_As_Typed: order.name,
-        Order_Type: ORDER_TYPE[window],
+        Where_Sold: WHERE_SOLD,
         Ordered_At: Math.floor(now() / 1000),
-        Fulfillment_Method: order.fulfillment,
+        Fulfillment_Method: order.fulfillment === 'Pickup' ? PICKUP[window] : order.fulfillment,
         Source_Row: sourceRow,
         Notes: order.note,
         ...(order.causes.length ? { Causes: ['L', ...order.causes] } : {}),

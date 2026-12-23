@@ -269,9 +269,9 @@ test('a new buyer gets a person, one order and its lines, and the total comes fr
   assert.equal(saved.Event, 7);
   assert.equal(saved.Person, people[0].id);
   assert.equal(saved.Name_As_Typed, 'Testy McTest');
-  assert.equal(saved.Order_Type, 'Post event');
+  assert.equal(saved.Where_Sold, 'Online');
   assert.equal(saved.Payment_Link_Sent, true);
-  assert.equal(saved.Fulfillment_Method, 'Pickup');
+  assert.equal(saved.Fulfillment_Method, 'Pickup from us');
   assert.equal(saved.Source_Row, `web ${uuid()}`);
   assert.equal(saved.Notes, 'Leave them on the porch');
   assert.equal(saved.Paid, false);
@@ -339,13 +339,14 @@ test('a product nobody can buy here is refused: unknown, or a Golden Ticket with
   }
 });
 
-test('a preorder takes more candles than are poured, and says so in Order_Type', async () => {
+test('a preorder takes more candles than are poured, and is picked up at the event', async () => {
   const { service, store } = setup({ orders: PREORDER });
   const response = await service.handle(post(order({ items: [{ product: 3, quantity: 20 }] })));
   assert.equal(response.statusCode, 200);
   assert.deepEqual(parse(response), { ok: true, total: 500 });
   const [saved] = store.state.orders;
-  assert.equal(saved.Order_Type, 'Pre event');
+  assert.equal(saved.Where_Sold, 'Online');
+  assert.equal(saved.Fulfillment_Method, 'Pickup at an event');
   // The done screen links to /pay/, so the order is past Stage "Send link".
   assert.equal(saved.Payment_Link_Sent, true);
   assert.deepEqual(store.state.lines, [{ Order: saved.id, Product: 3, Quantity: 20 }]);
@@ -368,7 +369,16 @@ test('Golden Tickets sell two to an order while seats remain', async () => {
   const two = await service.handle(post(order({ requestId: uuid(2), items: [{ product: 15, quantity: 2 }] })));
   assert.equal(two.statusCode, 200);
   assert.deepEqual(parse(two), { ok: true, total: 500 });
-  assert.equal(store.state.orders[0].Order_Type, 'Post event');
+  assert.equal(store.state.orders[0].Where_Sold, 'Online');
+});
+
+test('SPS delivery is written as chosen in both windows', async () => {
+  for (const orders of [PREORDER, undefined]) {
+    const { service, store } = setup(orders ? { orders } : {});
+    const response = await service.handle(post(order({ fulfillment: 'SPS delivery' })));
+    assert.equal(response.statusCode, 200);
+    assert.equal(store.state.orders[0].Fulfillment_Method, 'SPS delivery');
+  }
 });
 
 test('the spam trap refuses generically, before any call to Grist', async () => {

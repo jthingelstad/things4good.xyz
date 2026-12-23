@@ -95,7 +95,7 @@ const buyer = (over = {}) => ({
 const orderRow = async (requestId) =>
   (
     await sql(
-      `select o.id, o.Sale_Order, o.Order_Type, o.Fulfillment_Method, o.Stage, o.Later, o.Total, o.Paid, o.Person,
+      `select o.id, o.Sale_Order, o.Where_Sold, o.Fulfillment_Method, o.Stage, o.Later, o.Total, o.Paid, o.Person,
               o.Name_As_Typed, o.Notes, o.Event, o.Causes, e.Is_Current as eventIsCurrent
          from Orders o join Events e on e.id = o.Event where o.Source_Row = ?`,
       [`web ${requestId}`]
@@ -194,8 +194,8 @@ test('a new buyer: person, order and lines land as the document expects', async 
 
   const row = await orderRow(typed.requestId);
   assert.equal(row.Total, 60);
-  assert.equal(row.Order_Type, 'Post event');
-  assert.equal(row.Fulfillment_Method, 'Pickup');
+  assert.equal(row.Where_Sold, 'Online');
+  assert.equal(row.Fulfillment_Method, 'Pickup from us');
   assert.equal(row.Stage, 'Waiting on payment');
   assert.ok(!row.Later, 'pickup is not Later delivery');
   assert.ok(!row.Paid);
@@ -287,7 +287,7 @@ test('a double submit writes one order and answers the same total', async () => 
 test('an order left with no lines by a dead attempt is replaced', async () => {
   const typed = buyer({ items: [{ product: offerings['True North'].product, quantity: 1 }] });
   await grist('POST', `/docs/${copy}/tables/Orders/records`, {
-    records: [{ fields: { Source_Row: `web ${typed.requestId}`, Name_As_Typed: 'Dead attempt', Order_Type: 'Post event' } }]
+    records: [{ fields: { Source_Row: `web ${typed.requestId}`, Name_As_Typed: 'Dead attempt', Where_Sold: 'Online' } }]
   });
   const response = await newService().handle(orderEvent(typed));
   assert.equal(response.statusCode, 200);
@@ -315,7 +315,7 @@ test('an unknown product, and a Golden Ticket with its switch off, are refused, 
   assert.deepEqual(await counts(), before);
 });
 
-test('a preorder: regular candles past what is poured, written as Pre event', async () => {
+test('a preorder: regular candles past what is poured, for pickup at the event', async () => {
   const service = newService({ orders: PREORDER });
   const stock = JSON.parse((await service.handle(stockEvent)).body);
   assert.equal(stock.window, 'preorder');
@@ -335,7 +335,8 @@ test('a preorder: regular candles past what is poured, written as Pre event', as
   assert.equal(response.statusCode, 200);
   assert.deepEqual(JSON.parse(response.body), { ok: true, total: 600 });
   const row = await orderRow(typed.requestId);
-  assert.equal(row.Order_Type, 'Pre event');
+  assert.equal(row.Where_Sold, 'Online');
+  assert.equal(row.Fulfillment_Method, 'Pickup at an event');
   // Sent to /pay/ by the done screen, so not "Send link", which the Stage formula gives an unsent preorder.
   assert.equal(row.Stage, 'Waiting on payment');
   assert.equal(row.Total, 600);
