@@ -197,7 +197,7 @@ card:
 {% block scripts %}
 <script>
 (() => {
-  const ART = { {% for scent in candles.scents %}{{ scent.name | dump | safe }}: {{ scent.art | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor %} };
+  const ART = { {% for scent in candles.scents %}{{ scent.name | dump | safe }}: {{ scent.art | dump | safe }}, {% endfor %}{% for kind in candles.kinds %}{% if kind.art %}{{ kind.name | dump | safe }}: {{ kind.art | dump | safe }}, {% endif %}{% endfor %} };
   const GROUPS = [["Candle", "Candles"], ["XL candle", "XL candles"], ["Lid", "Candle lids"], ["Maker Night candle", "Maker Night"]];
   const EMAIL = {{ site.email | dump | safe }};
   // Grist's name for each cause, which the form sends, and the name the page shows.
@@ -313,7 +313,8 @@ card:
       for (const p of list) {
         const row = el("div", "order-row");
         row.dataset.product = p.id;
-        const art = ART[p.name] || ART[p.name.replace(/ XL$/, "")];
+        // An XL or a rekindled candle wears its scent's drawing.
+        const art = ART[p.name] || ART[p.name.replace(/ XL$/, "").replace(/^Rekindled /, "")];
         const pic = el("div", "order-art");
         if (art) {
           const img = el("img");

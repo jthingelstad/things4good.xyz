@@ -3,6 +3,7 @@ title: Sign — This year's scents — Things 4 Good
 permalink: /print/scents/
 ---
 {% extends "print.njk" %}
+{% from "kinds.njk" import kindLine %}
 
 {#- Every scent in candles.json, in the order of the scent markers at the sale, two columns. Fourteen
     fit; a much longer lineup would need smaller cards. -#}
@@ -20,7 +21,7 @@ permalink: /print/scents/
   .scent p { margin-top: 2px; font-size: 9.5pt; line-height: 1.27; color: var(--ink-soft); }
   .scent.maker { background: var(--marigold-t); border-color: var(--marigold); }
   .scent.maker p b { color: var(--marigold-d); }
-  .extras { margin-top: 0.12in; display: grid; grid-template-columns: 1fr 1fr; gap: 0.16in; }
+  .extras { margin-top: 0.12in; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.12in; }
   .extra { padding: 0.08in 0.14in; border-radius: 12px; background: var(--pine-t); font-size: 10pt; line-height: 1.3; }
   .extra b { font-size: 11.5pt; }
   .extra .d { float: right; font-weight: 800; color: var(--pine-d); font-size: 11.5pt; }
@@ -30,7 +31,7 @@ permalink: /print/scents/
 <div class="head">
   <p class="eyebrow">{{ candles.scents | length }} scents this year</p>
   <h1>Pick your <em>scents.</em></h1>
-  <p class="lead">Each is 12&nbsp;oz of 100% virgin soy wax, hand-poured with a wooden wick and wearing a label Mazie drew. Every candle is a <b>${{ site.pricePerCandle }} donation</b>.</p>
+  <p class="lead">Each is 100% virgin soy wax, hand-poured with a wooden wick and wearing a label Mazie drew. Every 12&nbsp;oz candle is a <b>${{ site.pricePerCandle }} donation</b>.</p>
 </div>
 <div class="body">
   <div class="scents">
@@ -45,6 +46,9 @@ permalink: /print/scents/
     {% endfor %}
   </div>
   <div class="extras">
+    {% for kind in candles.kinds %}{% if kind.slug != "candle" %}
+    <div class="extra"><span class="d">${{ kind.donation }}</span><b>{{ kind.name }}</b><br />{{ kindLine(kind, candles.scents) }}</div>
+    {% endif %}{% endfor %}
     {% for extra in candles.extras %}
     <div class="extra"><span class="d">${{ extra.donation }}</span><b>{{ extra.name }}</b><br />{{ extra.description }}</div>
     {% endfor %}

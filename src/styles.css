@@ -423,6 +423,9 @@ em.it { font-style: italic; }
 .info-row .k { font-weight: 700; min-width: 96px; color: var(--ink); }
 .info-row .v { color: var(--ink-soft); }
 .info-row .v b { color: var(--ink); }
+.info-row .v:has(.kind-art) { flex: 1; }
+.kind-art { float: right; width: 92px; height: 69px; object-fit: contain; margin: -4px 0 -4px 20px; }
+@media (max-width: 560px) { .kind-art { float: none; display: block; margin: 0 0 8px; } }
 .pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .pay span { background: var(--paper-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px 11px; font-size: .82rem; font-weight: 600; }
 

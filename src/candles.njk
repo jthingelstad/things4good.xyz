@@ -3,6 +3,7 @@ title: The Candles — Things 4 Good
 description: This year’s Things 4 Good scents, from Just Crackle to Golden Ticket. Every hand-poured, wooden-wick candle is a donation, and 100% goes to good.
 ---
 {% extends "base.njk" %}
+{% from "kinds.njk" import kindLine %}
 
 {% block content %}
 
@@ -13,7 +14,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
     <p class="eyebrow">The {{ site.saleYear }} lineup</p>
     <h1 style="font-family:var(--label);font-weight:400;font-size:clamp(2.4rem,5.4vw,4rem);line-height:1.02;max-width:18ch">Pick your scents.</h1>
     {% set maker = candles.scents | selectattr("makerNight") | first %}
-    <p class="lead" style="margin-top:18px">We have {{ candles.scents | length }} scents this year{% if candles.secretScents %}, plus a couple we&rsquo;re saving for the sale{% endif %}. Each one is 12&nbsp;oz of 100% virgin soy wax, hand-poured with a wooden wick and wearing a label Mazie drew. Every candle is a <b style="color:var(--ink)">${{ site.pricePerCandle }} donation</b>{% if maker %} (the {{ maker.name }} is ${{ site.makerNightDonation }}){% endif %} and all of it goes to the non-profits.</p>
+    <p class="lead" style="margin-top:18px">We have {{ candles.scents | length }} scents this year{% if candles.secretScents %}, plus a couple we&rsquo;re saving for the sale{% endif %}. Each one is 100% virgin soy wax, hand-poured with a wooden wick and wearing a label Mazie drew. Every 12&nbsp;oz candle is a <b style="color:var(--ink)">${{ site.pricePerCandle }} donation</b>{% if maker %} (the {{ maker.name }} is ${{ site.makerNightDonation }}){% endif %} and all of it goes to the non-profits.</p>
   </div>
 </section>
 
@@ -31,7 +32,8 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
           <div class="lineup-foot">
             <span class="lineup-stock" hidden></span>
             <div>
-            <span>${{ site.makerNightDonation if scent.makerNight else site.pricePerCandle }} donation</span>
+            {% if scent.kinds %}{% for kind in candles.kinds %}{% if kind.slug in scent.kinds %}<span>{{ kind.name }} &middot; ${{ kind.donation }} donation</span>
+            {% endif %}{% endfor %}{% else %}<span>${{ site.makerNightDonation if scent.makerNight else site.pricePerCandle }} donation</span>{% endif %}
             {% if scent.makerNight and site.makerNight %}<span><a href="/maker-night/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">About Maker Night &rarr;</a></span>{% endif %}
             </div>
           </div>
@@ -53,13 +55,19 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
   </div>
 </section>
 
-<!-- ============================ EXTRAS ============================ -->
+<!-- ============================ KINDS AND EXTRAS ============================ -->
 <section class="section section--paper2" id="extras">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="t">Go bigger, or top it off.</h2>
+      <h2 class="t">Pick your kind, then top it off.</h2>
     </div>
     <div class="info-card">
+      {% for kind in candles.kinds %}
+      <div class="info-row" id="kind-{{ kind.slug }}">
+        <div class="k">{{ kind.name }}</div>
+        <div class="v">{% if kind.art %}<img class="kind-art" src="{{ kind.art }}" alt="Mazie’s hand-drawn {{ kind.name }} label" loading="lazy" decoding="async" />{% endif %}<b>${{ kind.donation }} donation.</b> {{ kindLine(kind, candles.scents) }}</div>
+      </div>
+      {% endfor %}
       {% for extra in candles.extras %}
       <div class="info-row">
         <div class="k">{{ extra.name }}</div>

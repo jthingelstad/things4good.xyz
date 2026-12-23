@@ -15,3 +15,15 @@ test("every scent has a name and words, and any art it names exists", () => {
   const slugs = candles.scents.map((scent) => scent.slug);
   assert.equal(new Set(slugs).size, slugs.length);
 });
+
+test("scents and kinds name each other, and only a kind with no scents listed carries words", () => {
+  const scents = candles.scents.filter((scent) => scent.kinds);
+  for (const kind of candles.kinds) {
+    assert.ok(kind.name && kind.oz && kind.donation, kind.slug);
+    assert.deepEqual(kind.scents, scents.filter((scent) => scent.kinds.includes(kind.slug)).map((scent) => scent.name), kind.slug);
+    assert.ok(kind.scents.length || kind.description, kind.slug);
+    if (kind.art) assert.ok(existsSync(`src${kind.art}`), kind.art);
+  }
+  const known = candles.kinds.map((kind) => kind.slug);
+  for (const scent of scents) assert.ok(scent.kinds.length && scent.kinds.every((kind) => known.includes(kind)), scent.slug);
+});
