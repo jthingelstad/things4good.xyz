@@ -5,7 +5,7 @@
   "saleYear": "2026",
   "nextSaleDates": "Nov 6–7, 2027",
   "orders": {
-    "window": "after",
+    "window": "closed",
     "closes": "2026-12-21T23:59:00-06:00",
     "goldenTicket": true,
     "saleEnds": "2026-11-08T23:59:00-06:00",
