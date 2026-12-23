@@ -47,7 +47,7 @@ permalink: /print/scents/
   </div>
   <div class="extras">
     {% for kind in candles.kinds %}{% if kind.slug != "candle" %}
-    <div class="extra"><span class="d">${{ kind.donation }}</span><b>{{ kind.name }}</b><br />{{ kindLine(kind, candles.scents) }}</div>
+    <div class="extra"><span class="d">${{ kind.donation or site.pricePerCandle }}</span><b>{{ kind.name }}</b><br />{{ kindLine(kind, candles.scents) }}</div>
     {% endif %}{% endfor %}
     {% for extra in candles.extras %}
     <div class="extra"><span class="d">${{ extra.donation }}</span><b>{{ extra.name }}</b><br />{{ extra.description }}</div>

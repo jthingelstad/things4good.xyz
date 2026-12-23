@@ -40,7 +40,7 @@ Each scent is a ${{ site.pricePerCandle }} donation as a 12 oz candle unless not
 {%- if candles.secretScents %}- A couple of new scents are held back until the sale.
 {% endif -%}
 {%- for kind in candles.kinds -%}{% if kind.slug != "candle" -%}
-- {{ kind.name | safe }} (${{ kind.donation }}): {{ kindLine(kind, candles.scents) | safe }}
+- {{ kind.name | safe }} (${{ kind.donation or site.pricePerCandle }}): {{ kindLine(kind, candles.scents) | safe }}
 {% endif %}{% endfor %}
 {%- for extra in candles.extras -%}
 - {{ extra.name | safe }} (${{ extra.donation }}): {{ extra.description | safe }}
