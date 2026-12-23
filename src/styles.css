@@ -283,6 +283,18 @@ em.it { font-style: italic; }
 .chan-table .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .6em; vertical-align: -1px; }
 .chan-table a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .chan-table a:hover { text-decoration-color: var(--marigold); }
+/* a phone: six bars and their dollars, and five columns, fit a 320px screen (2026-12-23: both scrolled sideways) */
+@media (max-width: 520px) {
+  .impact-chart { gap: 4px; padding-inline: 0; }
+  .bar { min-width: 0; }
+  .bar .val { font-size: .7rem; letter-spacing: -.03em; margin-bottom: 6px; }
+  .bar .yr { font-size: .74rem; }
+  .chan-table { font-size: .84rem; }
+  .chan-table th, .chan-table td { padding: 8px 4px; }
+  .chan-table thead th { font-size: .6rem; letter-spacing: .03em; }
+  .chan-table tbody th { white-space: normal; }
+  .chan-table .sw { margin-right: .4em; }
+}
 .chan-scroll { overflow-x: auto; }
 .year-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(18px, 3vw, 28px); align-items: start; }
 .hrow.hrow--named { grid-template-columns: minmax(96px, 46%) minmax(0, 1fr) 36px; }
