@@ -77,7 +77,6 @@ card:
       <div class="ops-card"><div class="k">{{ ops.totals.avgCandlesPerTransaction }}</div><div class="l">Candles per transaction</div><p>Handy for figuring out how many vessels, how much wax and how much scent to order.</p></div>
       <div class="ops-card"><div class="k">{{ ops.totals.venmoShareDisplay }}</div><div class="l">All-time Venmo share</div><p>{{ ops.totals.venmoCount }} of {{ ops.totals.paymentCount }} recorded payments.</p></div>
       <div class="ops-card"><div class="k">{{ ops.latest.lidsSold }}</div><div class="l">Lids sold in {{ ops.latest.year }}</div><p>Our wood lids, new in 2025, mostly go with gift purchases.</p></div>
-      <div class="ops-card"><div class="k">{{ ops.totals.latestLeft }}</div><div class="l">Candles left after the {{ ops.latest.year }} sale</div><p>{{ ops.latest.pourSold }} sold from the {{ ops.latest.candlesMade }} poured for it.</p></div>
     </div>
   </div>
 </section>
@@ -179,26 +178,18 @@ card:
     </div>
 
     <div class="inventory-layout">
-      <div class="scent-board">
+      <div class="histogram">
         <div class="chart-title">
-          <h3>{{ ops.latest.year }} scent sell-through</h3>
-          <span>{{ ops.latest.pourSold }} sold &middot; {{ ops.latest.candlesMade }} poured for the sale</span>
+          <h3>{{ ops.latest.year }} by scent</h3>
+          <span>Candles sold</span>
         </div>
-        <div class="scent-grid">
         {% for scent in ops.latest.scents %}
-        <div class="scent-card{% if scent.left == 0 %} sold-out{% endif %}{% if scent.left < 0 %} over-sold{% endif %}">
-          <div class="scent-card-top">
-            <h4>{{ scent.name }}</h4>
-            <span>{{ scent.type }}</span>
-          </div>
-          <div class="scent-card-stats">
-            <div><b>{{ scent.sold }}</b><span>sold</span></div>
-            <div><b>{{ scent.made }}</b><span>made</span></div>
-          </div>
-          <p>{{ scent.leftDisplay }}</p>
+        <div class="hrow hrow--named">
+          <span>{{ scent.name }}</span>
+          <i style="width:{{ scent.barPct }}%"></i>
+          <b>{{ scent.sold }}</b>
         </div>
         {% endfor %}
-        </div>
       </div>
 
       <div class="learn-card">
@@ -207,7 +198,6 @@ card:
         <ul>
           <li><b>{{ ops.topLatestScent.sold }}</b> {{ ops.topLatestScent.name }} candles sold.</li>
           <li><b>{{ ops.latest.lidsSold }}</b> lids sold in {{ ops.latest.year }}.</li>
-          <li><b>{{ ops.totals.latestLeft }}</b> candles left after the {{ ops.latest.year }} sale.</li>
         </ul>
       </div>
     </div>
