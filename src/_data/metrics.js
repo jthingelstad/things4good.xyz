@@ -97,7 +97,6 @@ module.exports = (() => {
       channels: channelsOf(y),
       barHeightPct: Math.round((y.raised / maxYearTotal) * BAR_MAX_PCT),
       isLatest: y.year === latestYear,
-      participants: sale.participants || null,
       takeaway: sale.takeaway || "",
       posts: postsForYear(y.year),
     };
@@ -111,7 +110,6 @@ module.exports = (() => {
   const grandTotal = years.reduce((s, y) => s + y.raised, 0);
   const totalCandles = years.reduce((s, y) => s + y.candles, 0);
   const totalOrders = years.reduce((s, y) => s + y.orders, 0);
-  const totalParticipants = candleSaleEvents.reduce((s, e) => s + (e.participants || 0), 0);
   const yearCount = years.length;
   const avgPerYear = Math.round(grandTotal / yearCount);
   // Everything raised through each channel, all years together.
@@ -406,7 +404,7 @@ module.exports = (() => {
   const footStats = [
     // Totals that only ever go up (Jamie, 2026-12-16: growth read "+-8.7%" after 2026).
     { value: fmt(totalCandles), label: "Total candles sold" },
-    { value: fmt(totalParticipants), label: "People who have participated" },
+    { value: fmt(data.people), label: "People who have participated" },
     { value: fmt(burnHrs), label: "Hours of candlelight" },
   ];
 
@@ -423,7 +421,6 @@ module.exports = (() => {
     grandTotalDisplay: fmt(grandTotal),
     totalCandles,
     totalCandlesDisplay: fmt(totalCandles),
-    totalParticipants,
     orgCount: nonprofits.length,
     yearCount,
     avgPerYear,
