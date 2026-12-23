@@ -600,11 +600,11 @@
     },
     {
       "year": 2026,
-      "raised": 9910,
-      "growthPct": 1.4,
-      "transactions": 109,
-      "transactionGrowthPct": 19.8,
-      "candlesSold": 341,
+      "raised": 10020,
+      "growthPct": 2.5,
+      "transactions": 110,
+      "transactionGrowthPct": 20.9,
+      "candlesSold": 345,
       "paymentMethods": [
         {
           "method": "Venmo",
@@ -612,7 +612,7 @@
         },
         {
           "method": "Cash",
-          "count": 4
+          "count": 5
         },
         {
           "method": "Zelle",
@@ -642,7 +642,7 @@
         },
         {
           "candles": 4,
-          "transactions": 17
+          "transactions": 18
         },
         {
           "candles": 5,
@@ -786,7 +786,7 @@
           "type": "12 oz"
         }
       ],
-      "lidsSold": 17,
+      "lidsSold": 18,
       "note": "The first year with an online order form, plus Burnt Cinnamon, Sweet Tooth and the Golden Ticket for Maker Night."
     }
   ],
