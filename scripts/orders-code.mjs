@@ -41,10 +41,14 @@ async function liveSource(lambda, FunctionName) {
   }
 }
 
+// Whether the function already runs this source. Reads only.
+export async function ordersCodeIsLive(lambda, { FunctionName = ORDERS_FUNCTION, source = ORDERS_SOURCE } = {}) {
+  return (await liveSource(lambda, FunctionName)) === readFileSync(source, 'utf8');
+}
+
 // Uploads the code when it differs from what the function runs. Returns true when it uploaded.
 export async function uploadOrdersCode(lambda, { FunctionName = ORDERS_FUNCTION, source = ORDERS_SOURCE } = {}) {
-  const wanted = readFileSync(source, 'utf8');
-  if ((await liveSource(lambda, FunctionName)) === wanted) return false;
+  if (await ordersCodeIsLive(lambda, { FunctionName, source })) return false;
   await lambda.send(new UpdateFunctionCodeCommand({ FunctionName, ZipFile: ordersZip(source) }));
   await waitUntilFunctionUpdatedV2({ client: lambda, maxWaitTime: 120 }, { FunctionName });
   return true;

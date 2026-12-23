@@ -9,7 +9,7 @@
 //   npm run infra -- orders        the order service: its stack, then its code (infra/order-service.mjs),
 //                                  then a read-only check that it reaches Grist. The order window follows
 //                                  site.json's orders
-//   add --plan to print the change set and stop
+//   add --plan to print the change set (and for orders, whether the code would be uploaded) and stop
 //
 // Each run records the stack's outputs in infra/deployment.json.
 import { ACMClient, DescribeCertificateCommand } from '@aws-sdk/client-acm';
@@ -26,7 +26,7 @@ import {
   waitUntilStackUpdateComplete
 } from '@aws-sdk/client-cloudformation';
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda';
-import { uploadOrdersCode } from './orders-code.mjs';
+import { ordersCodeIsLive, uploadOrdersCode } from './orders-code.mjs';
 import { GetCallerIdentityCommand, STSClient } from '@aws-sdk/client-sts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -135,13 +135,24 @@ if (!pending) {
       console.log(`${c.Action} ${c.LogicalResourceId} (${c.ResourceType})${c.Replacement === 'True' ? ' REPLACEMENT' : ''}`);
     if (planOnly) {
       await cfn.send(new DeleteChangeSetCommand({ StackName, ChangeSetName }));
-      process.exit(0);
+    } else {
+      await cfn.send(new ExecuteChangeSetCommand({ StackName, ChangeSetName }));
+      // A new certificate waits on its validation record, so its stack is not waited on.
+      if (name !== 'certificate')
+        await (existing ? waitUntilStackUpdateComplete : waitUntilStackCreateComplete)({ client: cfn, maxWaitTime: 1800 }, { StackName });
     }
-    await cfn.send(new ExecuteChangeSetCommand({ StackName, ChangeSetName }));
-    // A new certificate waits on its validation record, so its stack is not waited on.
-    if (name !== 'certificate')
-      await (existing ? waitUntilStackUpdateComplete : waitUntilStackCreateComplete)({ client: cfn, maxWaitTime: 1800 }, { StackName });
   }
+}
+
+// A plan ends here whatever the change set said. It used to stop only when there was one, so a plan for
+// `orders` with no stack change went on and uploaded the code (2026-12-23).
+if (planOnly) {
+  if (name === 'orders' && existing) {
+    const live = await ordersCodeIsLive(new LambdaClient({ region }), { FunctionName: outputs(existing).FunctionName });
+    console.log(live ? 'Code: already live' : 'Code: differs from what the function runs, so it would be uploaded');
+  }
+  console.log('Plan only: nothing was changed.');
+  process.exit(0);
 }
 
 if (name === 'certificate') {
@@ -182,26 +193,24 @@ writeFileSync(CONFIG, JSON.stringify(config, null, 2) + '\n');
 if (name === 'orders') {
   const FunctionName = outputs(await describe(StackName)).FunctionName;
   const lambda = new LambdaClient({ region });
-  {
-    const uploaded = await uploadOrdersCode(lambda, { FunctionName });
-    console.log(`${FunctionName}: ${uploaded ? 'code uploaded' : 'code already live'}`);
-    // One read from Grist, through the function, because nothing else here can read the secret.
-    // Reserved concurrency is 1, so a buyer's request (or anyone's stock check) in flight answers 429: try again.
-    let check;
-    for (let attempt = 1; ; attempt++) {
-      try {
-        check = await lambda.send(new InvokeCommand({ FunctionName, Payload: JSON.stringify({ selfCheck: true }) }));
-        break;
-      } catch (error) {
-        if (error.name !== 'TooManyRequestsException' || attempt >= 6) throw error;
-        await delay(5_000);
-      }
+  const uploaded = await uploadOrdersCode(lambda, { FunctionName });
+  console.log(`${FunctionName}: ${uploaded ? 'code uploaded' : 'code already live'}`);
+  // One read from Grist, through the function, because nothing else here can read the secret.
+  // Reserved concurrency is 1, so a buyer's request (or anyone's stock check) in flight answers 429: try again.
+  let check;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      check = await lambda.send(new InvokeCommand({ FunctionName, Payload: JSON.stringify({ selfCheck: true }) }));
+      break;
+    } catch (error) {
+      if (error.name !== 'TooManyRequestsException' || attempt >= 6) throw error;
+      await delay(5_000);
     }
-    const result = JSON.parse(Buffer.from(check.Payload).toString());
-    console.log('Self-check:', JSON.stringify(result));
-    if (!result.ok) {
-      console.error('The function cannot take orders yet: it cannot read stock, or the secret has no Turnstile key. Put the keys in it (AGENTS.md, "Order service").');
-      process.exitCode = 1;
-    }
+  }
+  const result = JSON.parse(Buffer.from(check.Payload).toString());
+  console.log('Self-check:', JSON.stringify(result));
+  if (!result.ok) {
+    console.error('The function cannot take orders yet: it cannot read stock, or the secret has no Turnstile key. Put the keys in it (AGENTS.md, "Order service").');
+    process.exitCode = 1;
   }
 }
