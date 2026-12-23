@@ -682,21 +682,21 @@
       "scents": [
         {
           "name": "Winter Wonderland",
-          "sold": 46,
+          "sold": 49,
           "made": 73,
           "left": 27,
           "type": "12 oz"
         },
         {
           "name": "True North",
-          "sold": 34,
+          "sold": 38,
           "made": 54,
           "left": 20,
           "type": "12 oz"
         },
         {
           "name": "Old Fashioned",
-          "sold": 27,
+          "sold": 28,
           "made": 53,
           "left": 26,
           "type": "12 oz"
@@ -717,7 +717,7 @@
         },
         {
           "name": "Pumpkin Pie",
-          "sold": 13,
+          "sold": 14,
           "made": 24,
           "left": 11,
           "type": "12 oz"
@@ -738,14 +738,14 @@
         },
         {
           "name": "Just Crackle",
-          "sold": 13,
+          "sold": 15,
           "made": 24,
           "left": 11,
           "type": "12 oz"
         },
         {
           "name": "Rekindled",
-          "sold": 9,
+          "sold": 10,
           "made": 26,
           "left": 17,
           "type": "12 oz"
@@ -759,7 +759,7 @@
         },
         {
           "name": "Winter Wonderland XL",
-          "sold": 6,
+          "sold": 7,
           "made": 9,
           "left": 3,
           "type": "24 oz"
