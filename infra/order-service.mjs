@@ -6,6 +6,8 @@
 //   POST /api/order   validate, re-read stock from Grist, write the order, return the total.
 //   GET  /api/seats   Maker Night seats left (the Golden Ticket's count), in every window, for the
 //                     workflow that keeps the Maker Night page's count. No buyer data.
+//   POST /api/subscribe  the site's sign-up form, in every window: check Turnstile, then add the address
+//                     to the family's Buttondown list, which sends its own confirmation email. No Grist.
 //
 // The order windows (Jamie, 2026-11-07) make the sale two weeks long. Orders open about a week before
 // the sale and take candles ahead of what is poured; they pause while the sale runs, because counts
@@ -22,6 +24,9 @@
 // Every order carries a Cloudflare Turnstile token, checked before any call to Grist; a refused token
 // is a 422, never a 403. Each new order then adds the buyer to the family's Buttondown list, without a
 // confirmation email and never over an unsubscribe. A list failure is logged and never fails the order.
+//
+// A sign-up carries a Turnstile token too, solved for its own action, and is refused the same way. Nothing
+// reaches Buttondown before the token passes, so a script can't have the list mail strangers.
 //
 // The Grist key, the document id, the Turnstile secret and the Buttondown key live in one secret, so none
 // is in this public repo. Logs carry outcomes only: no name, email, phone, note or IP, and never the text
@@ -41,7 +46,9 @@ export const LIMITS = Object.freeze({
   orderQuantity: 30, // The largest order in six years is 20 candles.
   ordersPerIpPerHour: 5,
   attemptsPerIpPerHour: 20,
-  ordersPerHour: 30
+  ordersPerHour: 30,
+  signUpsPerIpPerHour: 5,
+  signUpsPerHour: 60
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -54,7 +61,9 @@ const STOCK_CACHE = 'public, max-age=60, s-maxage=300';
 
 // The widget is set to these hosts in Cloudflare; a token solved anywhere else is refused here too.
 const TURNSTILE_HOSTS = new Set(['things4good.xyz', 'www.things4good.xyz']);
+// Each form's widget names its action, and a token solved for one form is refused on the other.
 const TURNSTILE_ACTION = 'order';
+const SIGN_UP_ACTION = 'subscribe';
 // Codes that mean our secret or our request is wrong, or Cloudflare is, rather than the buyer's token.
 const TURNSTILE_OURS = new Set(['missing-input-secret', 'invalid-input-secret', 'bad-request', 'internal-error']);
 // A token is good once. A retry of the same order (the page resends after a 503) passes on the request
@@ -242,11 +251,13 @@ const LOGGERS = { error: console.error, warn: console.warn };
 
 export function createService({
   store,
-  // ({ token }) => { ok, codes }, or throws when Turnstile can't answer. Without one, no order gets in.
+  // ({ token, action }) => { ok, codes }, or throws when Turnstile can't answer. Without one, no order
+  // and no sign-up gets in.
   verify = async () => {
     throw new StepError('turnstile', 'no verifier');
   },
-  // ({ email, ip }) => { outcome: 'added' | 'already' | 'refused' | 'skipped', code }, or throws.
+  // ({ email, ip, signUp }) => { outcome: 'added' | 'already' | 'refused' | 'skipped', code }, or throws.
+  // signUp is the sign-up form's add, which keeps Buttondown's confirmation email (buttondownSubscriber).
   subscribe = async () => ({ outcome: 'skipped' }),
   // { window, closes, goldenTicket, causes }: see currentWindow, toStock and validate. Without one,
   // nothing is open.
@@ -278,26 +289,32 @@ export function createService({
     );
   };
 
-  // trace collects what the final log line says beyond the outcome, and survives a throw.
-  const placeOrder = async (event, window, trace) => {
+  // A POST's JSON object, counted as one of its address's tries for the hour: { body, ip }, or { refusal }.
+  const readPost = (event) => {
+    const badRequest = { refusal: { response: json(400, { error: 'bad-request' }), outcome: 'bad-request' } };
     const raw = event.isBase64Encoded ? Buffer.from(event.body ?? '', 'base64').toString('utf8') : event.body ?? '';
-    if (Buffer.byteLength(raw) > LIMITS.bodyBytes) return { response: json(413, { error: 'too-large' }), outcome: 'too-large' };
-    if (!/^application\/json\b/i.test(event.headers?.['content-type'] ?? ''))
-      return { response: json(400, { error: 'bad-request' }), outcome: 'bad-request' };
+    if (Buffer.byteLength(raw) > LIMITS.bodyBytes) return { refusal: { response: json(413, { error: 'too-large' }), outcome: 'too-large' } };
+    if (!/^application\/json\b/i.test(event.headers?.['content-type'] ?? '')) return badRequest;
 
     let body;
     try {
       body = JSON.parse(raw);
     } catch {
-      return { response: json(400, { error: 'bad-request' }), outcome: 'bad-request' };
+      return badRequest;
     }
-    if (!body || typeof body !== 'object' || Array.isArray(body))
-      return { response: json(400, { error: 'bad-request' }), outcome: 'bad-request' };
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return badRequest;
 
     const ip = viewerIp(event.headers);
     if (limiter.count(`attempt:${ip}`) >= LIMITS.attemptsPerIpPerHour)
-      return { response: json(429, { error: 'slow-down' }), outcome: 'rate-limited' };
+      return { refusal: { response: json(429, { error: 'slow-down' }), outcome: 'rate-limited' } };
     limiter.add(`attempt:${ip}`);
+    return { body, ip };
+  };
+
+  // trace collects what the final log line says beyond the outcome, and survives a throw.
+  const placeOrder = async (event, window, trace) => {
+    const { body, ip, refusal } = readPost(event);
+    if (refusal) return refusal;
 
     // The trap: a generic refusal, not a fake success, so a real buyer whose browser filled the hidden
     // field is told it didn't work rather than left thinking it did.
@@ -405,6 +422,42 @@ export function createService({
     }
   };
 
+  // The sign-up form. The order: the form's own checks (so a typo spends no token), the hour's limits,
+  // Turnstile, and only then Buttondown, which mails the address a link to confirm. An address the list
+  // already has answers like a new one, so the form can't be used to ask who is on it.
+  const signUp = async (event, trace) => {
+    const { body, ip, refusal } = readPost(event);
+    if (refusal) return refusal;
+    if (body.website) return { response: json(422, { error: 'invalid' }), outcome: 'trap' };
+    const email = clean(body.email).toLowerCase();
+    if (!email || email.length > LIMITS.email || !EMAIL.test(email)) return { response: json(422, { error: 'invalid' }), outcome: 'invalid' };
+    if (limiter.count(`sign-up:${ip}`) >= LIMITS.signUpsPerIpPerHour || limiter.count('sign-ups') >= LIMITS.signUpsPerHour)
+      return { response: json(429, { error: 'slow-down' }), outcome: 'rate-limited' };
+
+    const check = await verify({ token: body.turnstile, action: SIGN_UP_ACTION });
+    if (!check.ok) return { response: json(422, { error: 'turnstile' }), outcome: 'turnstile', codes: check.codes };
+    trace.turnstile = 'passed';
+    limiter.add(`sign-up:${ip}`);
+    limiter.add('sign-ups');
+
+    let added;
+    try {
+      added = await subscribe({ email, ip, signUp: true });
+    } catch (error) {
+      log({ level: 'error', route: 'subscribe', outcome: 'list-failed', step: error.step ?? 'unknown', status: error.status });
+      return { response: json(503, { error: 'try-again' }), outcome: 'list-failed', list: 'failed' };
+    }
+    if (added.outcome === 'added' || added.outcome === 'already')
+      return { response: json(200, { ok: true }), outcome: 'signed-up', list: added.outcome };
+    if (added.outcome === 'refused') {
+      log({ level: 'warn', route: 'subscribe', outcome: 'list-refused', code: safeCode(added.code) });
+      return { response: json(422, { error: 'refused' }), outcome: 'list-refused', list: 'refused' };
+    }
+    // No Buttondown key in the secret: an order goes on without the list, a sign-up has nothing else to do.
+    log({ level: 'error', route: 'subscribe', outcome: 'list-missing' });
+    return { response: json(503, { error: 'try-again' }), outcome: 'list-missing', list: 'skipped' };
+  };
+
   // Lines failed, or the answer to a write never came. Remove whatever this attempt left.
   const cleanUp = async (sourceRow, personId) => {
     try {
@@ -423,7 +476,11 @@ export function createService({
     const isStock = path === '/api/stock' && (method === 'GET' || method === 'HEAD');
     const isOrder = path === '/api/order' && method === 'POST';
     const isSeats = path === '/api/seats' && (method === 'GET' || method === 'HEAD');
-    if (!isStock && !isOrder && !isSeats) return { response: json(405, { error: 'not-allowed' }), route: 'other', outcome: 'not-allowed' };
+    const isSignUp = path === '/api/subscribe' && method === 'POST';
+    if (!isStock && !isOrder && !isSeats && !isSignUp)
+      return { response: json(405, { error: 'not-allowed' }), route: 'other', outcome: 'not-allowed' };
+    // Sign-ups answer in every window: the form is on the page for the months orders are shut.
+    if (isSignUp) return { ...(await signUp(event, trace)), route: 'subscribe' };
     // Seats answer in every window: the Maker Night page counts them down long after orders shut, and
     // the count is one number with nothing about any buyer.
     if (isSeats) return { response: json(200, toSeats(await store.readStock()), STOCK_CACHE), route: 'seats', outcome: 'ok' };
@@ -453,9 +510,10 @@ export function createService({
       } catch (error) {
         const outcome = error.step === 'turnstile' ? 'turnstile-failed' : 'grist-failed';
         log({ level: 'error', outcome, step: error.step ?? 'unknown', status: error.status, codes: error.codes });
-        const isOrder = event.requestContext?.http?.method === 'POST';
-        const failed = isOrder ? 'order' : event.rawPath === '/api/seats' ? 'seats' : 'stock';
-        result = { response: json(503, { error: 'try-again' }), route: failed, outcome, floor: isOrder };
+        const isPost = event.requestContext?.http?.method === 'POST';
+        const failed =
+          event.rawPath === '/api/subscribe' ? 'subscribe' : isPost ? 'order' : event.rawPath === '/api/seats' ? 'seats' : 'stock';
+        result = { response: json(503, { error: 'try-again' }), route: failed, outcome, floor: failed === 'order' };
       }
       if (result.floor) {
         const wait = floorMs - (now() - started);
@@ -558,7 +616,7 @@ export function turnstileVerifier({
   url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
   onDenied = () => {}
 }) {
-  return async ({ token }) => {
+  return async ({ token, action = TURNSTILE_ACTION }) => {
     if (typeof token !== 'string' || !token || token.length > 2048) return { ok: false, codes: ['missing-input-response'] };
     let response;
     try {
@@ -586,14 +644,17 @@ export function turnstileVerifier({
     }
     if (result.success !== true) return { ok: false, codes };
     if (!TURNSTILE_HOSTS.has(result.hostname)) return { ok: false, codes: ['wrong-hostname'] };
-    if (result.action !== TURNSTILE_ACTION) return { ok: false, codes: ['wrong-action'] };
+    if (result.action !== action) return { ok: false, codes: ['wrong-action'] };
     return { ok: true, codes: [] };
   };
 }
 
-// Buttondown. type regular skips the confirmation email: buying candles is the consent the page states.
+// Buttondown. For an order, type regular skips the confirmation email: buying candles is the consent the
+// page states. For the sign-up form (signUp) no type is sent, so Buttondown mails its link to confirm and
+// the address stays unactivated until it is pressed: anyone can type anyone's address into that form. Its
+// metadata is what Buttondown's own page for the list sends with Candle Fundraiser switched on.
 // No collision header, so an address already there (subscribed or unsubscribed) is left alone. The
-// buyer's IP goes along so Buttondown's firewall judges the buyer, not the function's few addresses;
+// person's IP goes along so Buttondown's firewall judges them, not the function's few addresses;
 // its bypass header allows only five an hour.
 export function buttondownSubscriber({
   apiKey,
@@ -601,7 +662,7 @@ export function buttondownSubscriber({
   base = 'https://api.buttondown.com/v1',
   onDenied = () => {}
 }) {
-  return async ({ email, ip }) => {
+  return async ({ email, ip, signUp = false }) => {
     let response;
     try {
       response = await fetchFn(`${base}/subscribers`, {
@@ -609,8 +670,9 @@ export function buttondownSubscriber({
         headers: { Authorization: `Token ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email_address: email,
-          type: 'regular',
-          notes: 'Added by the order form',
+          ...(signUp
+            ? { notes: 'Added by the sign-up form', metadata: { 'segment:Candles': 'True' } }
+            : { type: 'regular', notes: 'Added by the order form' }),
           ...(ip && ip !== 'unknown' ? { ip_address: ip } : {})
         }),
         signal: AbortSignal.timeout(5000)
@@ -664,14 +726,14 @@ for (const method of [
   };
 }
 
-// Fails closed: with no Turnstile secret every order is a 503 and an alarm.
+// Fails closed: with no Turnstile secret every order and every sign-up is a 503 and an alarm.
 const lazyVerify = async (args) => {
   const { turnstileSecret } = await readCredentials();
   if (!turnstileSecret) throw new StepError('turnstile', 'the secret has no Turnstile key');
   return turnstileVerifier({ secret: turnstileSecret, onDenied: () => (credentials = undefined) })(args);
 };
 
-// Fails open: with no Buttondown key orders go through and nobody is added.
+// Fails open: with no Buttondown key orders go through and nobody is added (a sign-up is a 503).
 const lazySubscribe = async (args) => {
   const { buttondownKey } = await readCredentials();
   if (!buttondownKey) return { outcome: 'skipped' };

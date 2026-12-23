@@ -14,7 +14,7 @@
     "test": "node --test",
     "test:e2e": "node --test \"tests/e2e/*.cjs\"",
     "test:orders": "node --test tests/integration/orders-throwaway.mjs",
-    "test:browsers": "eleventy --quiet && node --test tests/browsers/order-form.cjs",
+    "test:browsers": "eleventy --quiet && node --test tests/browsers/order-form.cjs tests/browsers/updates-form.cjs",
     "infra:generate": "node infra/templates.mjs",
     "infra": "node scripts/infra.mjs",
     "deploy:aws": "node scripts/deploy-aws.mjs"

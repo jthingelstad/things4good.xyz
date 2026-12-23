@@ -792,6 +792,12 @@ test('siteverify: the token goes with the secret; host, action and spent tokens 
     assert.deepEqual(await verify({ token }), { ok: false, codes });
   assert.equal(seen.length, 1); // None of those reached Cloudflare.
 
+  // Each form's token is good for its own action only.
+  assert.deepEqual(await verify({ token: 'tok', action: 'subscribe' }), { ok: false, codes: ['wrong-action'] });
+  reply = answer(200, { success: true, hostname: 'things4good.xyz', action: 'subscribe' });
+  assert.deepEqual(await verify({ token: 'tok', action: 'subscribe' }), { ok: true, codes: [] });
+  assert.deepEqual(await verify({ token: 'tok' }), { ok: false, codes: ['wrong-action'] });
+
   reply = answer(200, { success: true, hostname: 'evil.example', action: 'order' });
   assert.deepEqual(await verify({ token: 'tok' }), { ok: false, codes: ['wrong-hostname'] });
   reply = answer(200, { success: true, hostname: 'www.things4good.xyz', action: 'login' });
@@ -826,6 +832,17 @@ test('Buttondown: added without a confirmation email, never resubscribed, refusa
   assert.ok(!Object.keys(seen[0].headers).some((name) => /collision|bypass/i.test(name)));
   assert.deepEqual(seen[0].body, { email_address: 'a@example.com', type: 'regular', notes: 'Added by the order form', ip_address: '198.51.100.10' });
 
+  // The sign-up form's add keeps Buttondown's confirmation email (no type), and says which form it was.
+  await subscribe({ email: 'b@example.com', ip: '198.51.100.10', signUp: true });
+  assert.deepEqual(seen[1].body, {
+    email_address: 'b@example.com',
+    notes: 'Added by the sign-up form',
+    metadata: { 'segment:Candles': 'True' },
+    ip_address: '198.51.100.10'
+  });
+  assert.ok(!Object.keys(seen[1].headers).some((name) => /collision|bypass/i.test(name)));
+  seen.splice(1, 1);
+
   await subscribe({ email: 'a@example.com', ip: 'unknown' });
   assert.ok(!('ip_address' in seen[1].body));
 
@@ -843,4 +860,156 @@ test('Buttondown: added without a confirmation email, never resubscribed, refusa
   assert.equal(denied, 1);
   reply = answer(500, {});
   await assert.rejects(subscribe({ email: 'a@example.com', ip: 'unknown' }), (error) => error.status === 500);
+});
+
+// The sign-up form: POST /api/subscribe.
+const join = (body, { ip = '198.51.100.10:443', contentType = 'application/json', raw } = {}) => ({
+  ...post(body, { ip, contentType, raw }),
+  rawPath: '/api/subscribe'
+});
+const signUp = (over = {}) => ({ email: 'New.Reader@Example.com', turnstile: 'token', website: '', ...over });
+
+test('a sign-up passes Turnstile for its own action, then joins the list with a confirmation email', async () => {
+  const { service, store, checks, joins, logs } = setup();
+  const response = await service.handle(join(signUp()));
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(parse(response), { ok: true });
+  assert.match(response.headers['cache-control'], /no-store/);
+  assert.deepEqual(checks, [{ token: 'token', action: 'subscribe' }]);
+  assert.deepEqual(joins, [{ email: 'new.reader@example.com', ip: '198.51.100.10', signUp: true }]);
+  assert.deepEqual(store.state.calls, [], 'a sign-up never touches Grist');
+  const last = logs.at(-1);
+  assert.equal(last.route, 'subscribe');
+  assert.equal(last.outcome, 'signed-up');
+  assert.equal(last.turnstile, 'passed');
+  assert.equal(last.list, 'added');
+});
+
+test('sign-ups answer in every window: the form is there for the months orders are shut', async () => {
+  for (const orders of [CLOSED, PREORDER, AFTER, { window: 'paused' }]) {
+    const { service, store } = setup({ orders });
+    assert.equal((await service.handle(join(signUp()))).statusCode, 200);
+    assert.deepEqual(store.state.calls, []);
+  }
+});
+
+test('a sign-up with a refused or missing token is a 422 and nothing reaches the list', async () => {
+  for (const turnstile of ['bad', undefined]) {
+    const { service, joins, logs } = setup({
+      verify: async ({ token }) => (token === 'token' ? { ok: true, codes: [] } : { ok: false, codes: ['invalid-input-response'] })
+    });
+    const response = await service.handle(join(signUp({ turnstile })));
+    assert.equal(response.statusCode, 422);
+    assert.deepEqual(parse(response), { error: 'turnstile' });
+    assert.deepEqual(joins, []);
+    assert.deepEqual(logs.at(-1).codes, ['invalid-input-response']);
+    assert.equal(logs.at(-1).turnstile, undefined);
+  }
+});
+
+test('a sign-up the form itself refuses spends no token: a bad address, the trap, a body that is not JSON', async () => {
+  const { service, checks, joins } = setup();
+  for (const body of [signUp({ email: 'nope' }), signUp({ email: '' }), signUp({ email: `${'a'.repeat(250)}@example.com` }), signUp({ email: 7 })])
+    assert.deepEqual(parse(await service.handle(join(body))), { error: 'invalid' });
+  const trapped = await service.handle(join(signUp({ website: 'spam' })));
+  assert.equal(trapped.statusCode, 422);
+  assert.deepEqual(parse(trapped), { error: 'invalid' });
+  assert.equal((await service.handle(join(null, { raw: 'not json' }))).statusCode, 400);
+  assert.equal((await service.handle(join(signUp(), { contentType: 'text/plain' }))).statusCode, 400);
+  assert.equal((await service.handle(join(null, { raw: JSON.stringify({ email: 'x'.repeat(9000) }) }))).statusCode, 413);
+  assert.deepEqual(checks, []);
+  assert.deepEqual(joins, []);
+});
+
+test('an address already on the list, or one that left, answers exactly like a new one', async () => {
+  const fresh = setup();
+  const known = setup({ subscribe: async () => ({ outcome: 'already' }) });
+  const a = await fresh.service.handle(join(signUp()));
+  const b = await known.service.handle(join(signUp()));
+  assert.equal(a.statusCode, b.statusCode);
+  assert.equal(a.body, b.body);
+  assert.equal(known.logs.at(-1).list, 'already');
+});
+
+test('a sign-up Buttondown refuses is a 422; a list that is down or has no key is a retryable 503 and an error', async () => {
+  const refused = setup({ subscribe: async () => ({ outcome: 'refused', code: 'email_invalid' }) });
+  const no = await refused.service.handle(join(signUp()));
+  assert.equal(no.statusCode, 422);
+  assert.deepEqual(parse(no), { error: 'refused' });
+  assert.ok(refused.logs.some((entry) => entry.level === 'warn' && entry.code === 'email_invalid'));
+  assert.ok(!refused.logs.some((entry) => entry.level === 'error'));
+
+  const broken = setup({
+    subscribe: async () => {
+      throw Object.assign(new Error('down'), { step: 'buttondown', status: 500 });
+    }
+  });
+  const down = await broken.service.handle(join(signUp()));
+  assert.equal(down.statusCode, 503);
+  assert.deepEqual(parse(down), { error: 'try-again' });
+  assert.ok(broken.logs.some((entry) => entry.level === 'error' && entry.outcome === 'list-failed'));
+
+  const keyless = setup({ subscribe: async () => ({ outcome: 'skipped' }) });
+  assert.equal((await keyless.service.handle(join(signUp()))).statusCode, 503);
+  assert.ok(keyless.logs.some((entry) => entry.level === 'error' && entry.outcome === 'list-missing'));
+});
+
+test('Turnstile unreachable fails a sign-up closed: a retryable 503, an error, and nobody added', async () => {
+  const { service, joins, logs } = setup({
+    verify: async () => {
+      throw Object.assign(new Error('timeout'), { step: 'turnstile' });
+    }
+  });
+  const response = await service.handle(join(signUp()));
+  assert.equal(response.statusCode, 503);
+  assert.deepEqual(joins, []);
+  assert.equal(logs.find((entry) => entry.level === 'error').outcome, 'turnstile-failed');
+  assert.equal(logs.at(-1).route, 'subscribe');
+  assert.equal(logs.at(-1).status, 503);
+});
+
+test('sign-up limits: five an hour from one address, sixty an hour overall, and tries shared with orders', async () => {
+  const one = setup();
+  for (let n = 0; n < LIMITS.signUpsPerIpPerHour; n++)
+    assert.equal((await one.service.handle(join(signUp({ email: `r${n}@example.com` })))).statusCode, 200);
+  const sixth = await one.service.handle(join(signUp({ email: 'r9@example.com' })));
+  assert.equal(sixth.statusCode, 429);
+  assert.deepEqual(parse(sixth), { error: 'slow-down' });
+  assert.equal(one.checks.length, LIMITS.signUpsPerIpPerHour, 'a limited sign-up spends no token');
+  assert.equal((await one.service.handle(join(signUp(), { ip: '198.51.100.11:443' }))).statusCode, 200);
+  one.clock.time += 61 * 60_000;
+  assert.equal((await one.service.handle(join(signUp()))).statusCode, 200);
+
+  const many = setup();
+  for (let n = 0; n < LIMITS.signUpsPerHour; n++)
+    assert.equal((await many.service.handle(join(signUp(), { ip: `203.0.113.${n}:443` }))).statusCode, 200);
+  assert.equal((await many.service.handle(join(signUp(), { ip: '203.0.113.200:443' }))).statusCode, 429);
+
+  // A refused token is not a sign-up, but it is a try, and tries run out for the hour.
+  const tries = setup();
+  for (let n = 0; n < LIMITS.attemptsPerIpPerHour; n++)
+    assert.equal((await tries.service.handle(join(signUp({ turnstile: 'bad' })))).statusCode, 422);
+  assert.equal((await tries.service.handle(join(signUp()))).statusCode, 429);
+  assert.equal((await tries.service.handle(post(order()))).statusCode, 429);
+});
+
+test('a sign-up logs outcomes only: never the address, the token or where it came from', async () => {
+  const runs = [
+    setup(),
+    setup({ subscribe: async () => ({ outcome: 'refused', code: 'email_invalid' }) }),
+    setup({ subscribe: async () => { throw Object.assign(new Error('new.reader@example.com'), { step: 'buttondown', status: 500 }); } })
+  ];
+  for (const { service, logs } of runs) {
+    await service.handle(join(signUp({ turnstile: 'tok-sekrit' })));
+    await service.handle(join(signUp({ turnstile: 'bad' })));
+    await service.handle(join(signUp({ email: 'nope@' })));
+    assert.ok(logs.length > 0);
+    const text = JSON.stringify(logs);
+    for (const secret of ['new.reader', 'New.Reader', 'example.com', 'tok-sekrit', '198.51.100.10', 'nope@']) assert.ok(!text.includes(secret), secret);
+  }
+});
+
+test('the sign-up route takes a POST only', async () => {
+  const { service } = setup();
+  assert.equal((await service.handle(get('/api/subscribe'))).statusCode, 405);
 });

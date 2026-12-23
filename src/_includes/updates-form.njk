@@ -1,14 +1,287 @@
-{#- The sign-up form for sale news: the family's mailing list (Buttondown, `things4good`) with
-    Candle Fundraiser ticked. A plain form post straight to Buttondown's embed endpoint, which is
-    how Buttondown asks for it (never fetch: it may need to show its own check). Nothing of ours
-    sits in between, and no address is kept on this site. `spot` names the place for Tinylytics. -#}
-<form class="updates-form" action="https://buttondown.com/api/emails/embed-subscribe/things4good" method="post">
-  <label for="updates-email-{{ spot }}">Your email</label>
+{# The sign-up form for sale news, on /order/ out of season and in the home page's closing section. Set
+   `spot` before including it: it is the Tinylytics value (updates.click, updates.done, updates.stopped).
+   One to a page.
+
+   It posts to our own order service (POST /api/subscribe), never straight to Buttondown: the service checks
+   a Cloudflare Turnstile token first, then adds the address to the family's list, and Buttondown mails its
+   own link to confirm. So the form has no action: a script that posts it as drawn reaches nothing, and
+   without JavaScript the visitor gets a link to the list's own page instead. No address is kept here. #}
+<form class="updates-form" id="updates-form" data-spot="{{ spot }}" hidden>
+  <label for="updates-email">Your email</label>
   <div class="updates-row">
-    <input id="updates-email-{{ spot }}" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
-    <input type="hidden" name="metadata__segment:Candles" value="True" />
-    <input type="hidden" name="embed" value="1" />
-    <button class="btn btn--primary" type="submit" data-tinylytics-event="updates.click" data-tinylytics-event-value="{{ spot }}">Get sale updates <span class="arr">&rarr;</span></button>
+    <input type="email" id="updates-email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" maxlength="254" required />
+    <button class="btn btn--primary" id="updates-submit" type="submit" disabled data-tinylytics-event="updates.click" data-tinylytics-event-value="{{ spot }}">Sign up</button>
   </div>
-  <p class="updates-fine">This adds you to our family mailing list for the Candle Fundraiser: sale dates, new scents and when online orders open.</p>
+  {# The spam trap: people never see this, and a filled one is refused. #}
+  <div class="order-trap" aria-hidden="true">
+    <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  {# Cloudflare Turnstile, always shown once the form is on screen (see loadCheck). The line under it says what the check is doing while Sign up waits for it. #}
+  <div class="updates-check" id="updates-check"></div>
+  <p class="updates-hint" id="updates-check-hint" role="status"></p>
+  <p class="updates-error" id="updates-error" role="alert" hidden></p>
+  <p class="updates-alt" id="updates-alt" hidden>You can also <a href="{{ site.updatesUrl }}" target="_blank" rel="noopener" data-tinylytics-event="updates.click" data-tinylytics-event-value="{{ spot }}-page">sign up on our list&rsquo;s own page</a>.</p>
+  <p class="updates-fine">This adds you to our family mailing list for the Candle Fundraiser: sale dates, new scents and when online orders open. We&rsquo;ll email you a link to confirm.</p>
 </form>
+<p class="updates-done" id="updates-done" role="status" tabindex="-1" hidden>Thank you! Look for an email from us with a link to confirm. Nothing there? You may already be on the list.</p>
+<noscript>
+  <p class="updates-fine updates-noscript"><a class="btn btn--primary" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="{{ spot }}-page">Sign up for sale news</a></p>
+</noscript>
+<script>
+(() => {
+  const EMAIL = {{ site.email | dump | safe }};
+  const CHECK_KEY = {{ site.turnstileSiteKey | dump | safe }};
+  const $ = (id) => document.getElementById(id);
+  const form = $("updates-form"), field = $("updates-email"), submit = $("updates-submit");
+  const errorBox = $("updates-error"), done = $("updates-done"), alt = $("updates-alt");
+  if (!form) return;
+  const SPOT = form.dataset.spot;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  // With JavaScript the form shows; without it the <noscript> link does.
+  form.hidden = false;
+
+  let sending = false, finished = false;
+  // The Turnstile widget and its latest unspent token, as on the order form (order.njk): `stuck` is why the
+  // check can't give one (said on the page), `lastError` Cloudflare's newest error while its own retry may
+  // still bring a token, `asking` whether the widget shows a checkbox, `spent` whether a press took the token.
+  let check = null, token = "", stuck = "", lastError = "", asking = false, loaded = false, spent = false;
+  let checkStarted = false, giveUpTimer = 0, stopCounted = false;
+
+  const sayError = (text) => { errorBox.textContent = text; errorBox.hidden = !text; };
+  const count = (name, value) => {
+    try {
+      if (window.tinylytics && typeof window.tinylytics.event === "function") window.tinylytics.event(name, value);
+    } catch (e) { /* analytics never gets in the way of a sign-up */ }
+  };
+
+  // Cloudflare Turnstile, as Cloudflare's own guide for a form has it, the same pattern as the order form
+  // and Road Sign Math (2026-12-02):
+  //
+  // - The widget is always shown (`appearance: "always"`), managed, as wide as the form, so a visitor sees
+  //   it working, asking or failing instead of nothing.
+  // - Sign up follows the widget, not a clock: it is held until the widget gives a token, with CHECKING
+  //   under the widget (ASKING while a checkbox shows), and a press then sends at once. A token that
+  //   expires holds it again until the widget's own refresh. No timer ever sends a sign-up without one.
+  // - A check that can't run is said under the widget before any press, and the button stays held, since
+  //   the service would only refuse: BROKEN when Cloudflare's script didn't load, came without its API or
+  //   never arrived; UNSUPPORTED when Cloudflare says the browser can't run it; STUCK for an error
+  //   Cloudflare never retries, or no token in GIVE_UP_MS (never while a checkbox shows: that is the
+  //   visitor's to answer). The list's own page is offered then. A token that comes later frees the button.
+  // - Any other Cloudflare error is not the end: the widget retries on its own every RETRY_MS.
+  //
+  // Loaded only once the form is on screen, so a page view that never reaches it solves nothing. A token
+  // is good once and for five minutes.
+  const GIVE_UP_MS = 15000, RETRY_MS = 2000;
+  const CHECK_WORDS = {
+    checking: "Checking your browser…",
+    asking: "Check the box above so we know you’re not a bot.",
+    broken: "Our spam check didn’t load. Reload the page to try again.",
+    unsupported: "This browser can’t run the check that confirms you’re not a bot. Try another browser.",
+    stuck: "The check that confirms you’re not a bot didn’t finish. Reload the page to try again, or try another browser.",
+  };
+  // The codes Cloudflare documents as never retried (Turnstile's client-side error codes).
+  const FINAL_CODES = ["110100", "110110", "110200", "200100", "400020", "400021", "400070"];
+  const BROKEN = ["script-blocked", "script-empty", "loading-timeout"];
+  // The reason updates.stopped counts, by why the check can't run.
+  const stopWord = (why) => (BROKEN.includes(why) ? "check-broken"
+    : why === "unsupported" ? "check-unsupported"
+    : why.indexOf("final:") === 0 ? "check-error" : "check-wait");
+
+  // The button, the line under the widget, and the count of a visitor the check holds for good.
+  function refresh() {
+    // Held while a sign-up is on its way, and until the widget gives a token.
+    submit.disabled = sending || !token;
+    const line = $("updates-check-hint");
+    let text = "", kind = "";
+    if (checkStarted) {
+      if (token) text = "";
+      else if (!stuck) text = asking ? CHECK_WORDS.asking : CHECK_WORDS.checking;
+      else {
+        kind = "stop";
+        text = BROKEN.includes(stuck) ? CHECK_WORDS.broken : stuck === "unsupported" ? CHECK_WORDS.unsupported : CHECK_WORDS.stuck;
+      }
+    }
+    if (line.textContent !== text) line.textContent = text;
+    if (kind) line.dataset.kind = kind; else delete line.dataset.kind;
+    alt.hidden = !(kind || errorBox.dataset.alt);
+    if (stuck && !token && !stopCounted && !finished) { stopCounted = true; count("updates.stopped", stopWord(stuck)); }
+  }
+
+  const stopCheck = (why) => { token = ""; stuck = why; refresh(); };
+  const stopGiveUp = () => { if (giveUpTimer) clearTimeout(giveUpTimer); giveUpTimer = 0; };
+  const armGiveUp = () => { stopGiveUp(); giveUpTimer = setTimeout(giveUp, GIVE_UP_MS); };
+  // Nothing in GIVE_UP_MS: said, unless a checkbox is showing (then asked again later).
+  function giveUp() {
+    giveUpTimer = 0;
+    // A token that came and went with a press is not a check that failed: renewCheck starts the next wait.
+    if (token || spent || stuck || finished) return;
+    if (asking) return armGiveUp();
+    stopCheck(lastError || (loaded ? "solving-timeout" : "loading-timeout"));
+  }
+
+  function loadCheck() {
+    if (checkStarted || finished) return;
+    window.onUpdatesCheck = () => {
+      loaded = true;
+      if (!window.turnstile || typeof window.turnstile.render !== "function") return stopCheck("script-empty");
+      try {
+        check = turnstile.render("#updates-check", {
+          sitekey: CHECK_KEY,
+          action: "subscribe",
+          appearance: "always",
+          theme: "light",
+          // The flexible widget is 300px at least, wider than the form on a 320px phone.
+          size: form.clientWidth < 300 ? "compact" : "flexible",
+          "refresh-expired": "auto",
+          retry: "auto",
+          "retry-interval": RETRY_MS,
+          // The wait ends with the token, so no clock runs out over a sign-up that is being sent.
+          callback: (t) => { token = t; spent = false; stuck = ""; lastError = ""; asking = false; stopGiveUp(); refresh(); },
+          "expired-callback": () => { token = ""; refresh(); armGiveUp(); },
+          // A checkbox means the check can go on, whatever was said before: ask for it, and keep watching.
+          "before-interactive-callback": () => { asking = true; stuck = ""; armGiveUp(); refresh(); },
+          "after-interactive-callback": () => { asking = false; refresh(); },
+          "unsupported-callback": () => { stopCheck("unsupported"); },
+          "error-callback": (code) => {
+            token = "";
+            asking = false;
+            const clean = String(code || "").replace(/[^a-z0-9]/gi, "").slice(0, 12) || "unknown";
+            lastError = "error:" + clean;
+            if (FINAL_CODES.includes(clean)) stuck = "final:" + clean;
+            // A retry after a token had come gets a wait of its own; a clock that is running is left alone,
+            // so errors that keep coming cannot push the end away.
+            else if (!giveUpTimer && !stuck && !spent) armGiveUp();
+            refresh();
+            // Falsy, as Cloudflare's retry example: Turnstile goes on retrying by itself.
+            return false;
+          },
+        });
+      } catch (e) {
+        stopCheck("script-empty");
+      }
+    };
+    checkStarted = true;
+    armGiveUp();
+    refresh();
+    // Another form on the page may have brought Cloudflare's script already.
+    if (window.turnstile && typeof window.turnstile.render === "function") return window.onUpdatesCheck();
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onUpdatesCheck";
+    script.async = true;
+    script.onerror = () => { stopCheck("script-blocked"); };
+    document.head.append(script);
+  }
+
+  // A press takes the token: it is good once, so no later press may send it again.
+  function takeToken() {
+    const proof = token;
+    token = "";
+    spent = true;
+    return proof;
+  }
+
+  // After any answer but success, ask the widget for a fresh token; Sign up is held until it comes.
+  function renewCheck() {
+    if (!spent) return;
+    spent = false;
+    if (check === null) return;
+    try { turnstile.reset(check); } catch (e) { /* the widget is gone; the line says so once the wait ends */ }
+    armGiveUp();
+    refresh();
+  }
+
+  // Once a sign-up is in, the widget goes: left on the page it would solve a fresh token every five
+  // minutes that nothing ever spends (the order form's finding, 2026-11).
+  function removeCheck() {
+    token = "";
+    spent = false;
+    checkStarted = false;
+    stopGiveUp();
+    if (check === null) return;
+    try { turnstile.remove(check); } catch (e) { /* already gone */ }
+    check = null;
+  }
+
+  async function send(body) {
+    const bytes = new TextEncoder().encode(body);
+    // CloudFront signs a POST to the service only with the body's SHA-256 in this header.
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const hash = Array.from(new Uint8Array(digest)).map((b) => ("0" + b.toString(16)).slice(-2)).join("");
+    let response = null, data = {};
+    // The service takes one request at a time, so a 429 from Lambda usually clears in a few seconds. Only
+    // that is sent again: it never reached the service, so its token is unspent. Any other answer may have
+    // spent the token, and the next press sends a new one.
+    for (const wait of [0, 2000, 4000, 8000]) {
+      await sleep(wait);
+      response = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-amz-content-sha256": hash },
+        body,
+      }).catch(() => null);
+      data = response ? await response.json().catch(() => ({})) : {};
+      if (!response || response.status !== 429 || data.error === "slow-down") break;
+    }
+    return { response, data };
+  }
+
+  function showDone() {
+    finished = true;
+    removeCheck();
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
+    count("updates.done", SPOT);
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (sending || !token) return;
+    const email = field.value.trim();
+    if (!email) return field.focus();
+    const proof = takeToken();
+    sending = true;
+    delete errorBox.dataset.alt;
+    sayError("");
+    refresh();
+    let answer = { response: null, data: {} };
+    try {
+      answer = await send(JSON.stringify({ email, turnstile: proof, website: form.elements.website.value }));
+    } catch (e) { /* said below, like any other failure */ }
+    sending = false;
+    const response = answer.response, data = answer.data;
+    if (response && response.ok && data.ok) return showDone();
+    renewCheck();
+    if (data.error === "turnstile") sayError("Our spam check didn’t go through. Wait a moment, then press Sign up again.");
+    else if (data.error === "invalid") sayError("That email address doesn’t look right. Check it and press Sign up again.");
+    else if (data.error === "refused") { errorBox.dataset.alt = "1"; sayError(`We couldn’t add that address. Try another one, or email ${EMAIL}.`); }
+    else if (data.error === "slow-down") sayError(`That’s a lot of sign-ups in a short time. Try again in a while, or email ${EMAIL}.`);
+    else { errorBox.dataset.alt = "1"; sayError("Something went wrong on our end. Press Sign up again in a minute."); }
+    refresh();
+  });
+
+  // Start the check when the form comes on screen, or the visitor reaches the field first.
+  field.addEventListener("focus", loadCheck);
+  if (typeof IntersectionObserver === "function") {
+    const watcher = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      watcher.disconnect();
+      loadCheck();
+    }, { rootMargin: "200px" });
+    watcher.observe(form);
+  } else {
+    loadCheck();
+  }
+  // Back to this page from the browser's cache, its token may be old: the widget is asked for a new one,
+  // and the button is held until it comes.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted || finished || check === null) return;
+    sending = false;
+    if (token) {
+      token = "";
+      try { turnstile.reset(check); } catch (e) { /* the line says so once the wait ends */ }
+      armGiveUp();
+    }
+    refresh();
+  });
+})();
+</script>
