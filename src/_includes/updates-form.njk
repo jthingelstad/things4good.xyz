@@ -6,7 +6,7 @@
   <label for="updates-email-{{ spot }}">Your email</label>
   <div class="updates-row">
     <input id="updates-email-{{ spot }}" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
-    <input type="hidden" name="tag" value="Candle Fundraiser" />
+    <input type="hidden" name="metadata__segment:Candles" value="True" />
     <input type="hidden" name="embed" value="1" />
     <button class="btn btn--primary" type="submit" data-tinylytics-event="updates.click" data-tinylytics-event-value="{{ spot }}">Get sale updates <span class="arr">&rarr;</span></button>
   </div>
