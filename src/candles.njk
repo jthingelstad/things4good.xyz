@@ -32,7 +32,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
           <div class="lineup-foot">
             <span class="lineup-stock" hidden></span>
             <div>
-            {% if scent.kinds %}{% for kind in candles.kinds %}{% if kind.slug in scent.kinds %}<span>{{ kind.name }} &middot; ${{ kind.donation }} donation</span>
+            {% if scent.kinds %}{% for kind in candles.kinds %}{% if kind.slug in scent.kinds %}<span>{{ kind.name }} &middot; ${{ kind.donation or site.pricePerCandle }} donation</span>
             {% endif %}{% endfor %}{% else %}<span>${{ site.makerNightDonation if scent.makerNight else site.pricePerCandle }} donation</span>{% endif %}
             {% if scent.makerNight and site.makerNight %}<span><a href="/maker-night/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">About Maker Night &rarr;</a></span>{% endif %}
             </div>
@@ -65,7 +65,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
       {% for kind in candles.kinds %}
       <div class="info-row" id="kind-{{ kind.slug }}">
         <div class="k">{{ kind.name }}</div>
-        <div class="v">{% if kind.art %}<img class="kind-art" src="{{ kind.art }}" alt="Mazie’s hand-drawn {{ kind.name }} label" loading="lazy" decoding="async" />{% endif %}<b>${{ kind.donation }} donation.</b> {{ kindLine(kind, candles.scents) }}</div>
+        <div class="v">{% if kind.art %}<img class="kind-art" src="{{ kind.art }}" alt="Mazie’s hand-drawn {{ kind.name }} label" loading="lazy" decoding="async" />{% endif %}<b>${{ kind.donation or site.pricePerCandle }} donation.</b> {{ kindLine(kind, candles.scents) }}</div>
       </div>
       {% endfor %}
       {% for extra in candles.extras %}

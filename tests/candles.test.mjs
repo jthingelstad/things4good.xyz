@@ -19,7 +19,9 @@ test("every scent has a name and words, and any art it names exists", () => {
 test("scents and kinds name each other, and only a kind with no scents listed carries words", () => {
   const scents = candles.scents.filter((scent) => scent.kinds);
   for (const kind of candles.kinds) {
-    assert.ok(kind.name && kind.oz && kind.donation, kind.slug);
+    assert.ok(kind.name && kind.oz, kind.slug);
+    // The regular candle is site.pricePerCandle, never repeated here.
+    assert.equal(Boolean(kind.donation), kind.slug !== "candle", `${kind.slug} donation`);
     assert.deepEqual(kind.scents, scents.filter((scent) => scent.kinds.includes(kind.slug)).map((scent) => scent.name), kind.slug);
     assert.ok(kind.scents.length || kind.description, kind.slug);
     if (kind.art) assert.ok(existsSync(`src${kind.art}`), kind.art);
