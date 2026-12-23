@@ -311,7 +311,7 @@ module.exports = (() => {
 
   // ---- operational sale stats ----
   // saleStats.json counts every order of a year, wherever it was made, so its years agree with
-  // events.json. A year's scents (made, sold, left) are what was poured for the candle sale.
+  // events.json. A year's scents show what sold. Their made and left are the candle sale's, and no page shows them.
   const saleYears = saleStats.years;
   const maxSaleRaised = Math.max(...saleYears.map((y) => y.raised));
   const maxSaleCandles = Math.max(...saleYears.map((y) => y.candlesSold));
@@ -339,9 +339,6 @@ module.exports = (() => {
   const latestMaxOrderTransactions = Math.max(...latestSale.orderDistribution.map((d) => d.transactions));
   const maxLatestScentSold = Math.max(...latestSale.scents.map((s) => s.sold));
   const topLatestScent = latestSale.scents.reduce((a, b) => (b.sold > a.sold ? b : a));
-  const latestLeft = latestSale.candlesLeft || 0;
-  // What the sale's own pour sold: made minus left, so the three figures always agree.
-  const latestPourSold = (latestSale.candlesMade || 0) - latestLeft;
   const operations = {
     sourceNote: saleStats._note,
     years: saleYears.map((y) => ({
@@ -359,13 +356,12 @@ module.exports = (() => {
       raisedDisplay: fmt(latestSale.raised),
       venmoShareDisplay: pct((latestVenmoCount / latestPaymentTotal) * 100),
       paymentTotal: latestPaymentTotal,
-      pourSold: latestPourSold,
       maxOrderTransactions: latestMaxOrderTransactions,
-      scents: latestSale.scents.map((s) => ({
-        ...s,
-        barPct: Math.round((s.sold / maxLatestScentSold) * 100),
-        leftDisplay: s.left === 0 ? "sold out" : s.left > 0 ? s.left + " left" : Math.abs(s.left) + " over",
-      })),
+      // Sold only. What's left is one stock that rolls to the next event (Jamie, 2026-12-23: "no need to show a left").
+      scents: latestSale.scents
+        .filter((s) => s.sold > 0)
+        .sort((a, b) => b.sold - a.sold)
+        .map((s) => ({ ...s, barPct: Math.round((s.sold / maxLatestScentSold) * 100) })),
     },
     totals: {
       candlesSold: totalCandlesSold,
@@ -378,7 +374,6 @@ module.exports = (() => {
       waxLbs: Math.round(totalCandlesSold * c.waxLbsPerCandle),
       wickFt: Math.round(totalCandlesSold * c.wickFtPerCandle),
       burnHrsDisplay: fmt(Math.round(totalCandlesSold * c.burnHrsPerCandle)),
-      latestLeft,
     },
     allOrderDistribution: allOrderDistribution.map((d) => ({
       ...d,
