@@ -201,9 +201,9 @@
       "kind": "candle-sale",
       "year": 2024,
       "name": "2024 Candle Sale",
-      "raised": 7010,
-      "atEvent": 4660,
-      "candles": 264,
+      "raised": 5275,
+      "atEvent": 2925,
+      "candles": 197,
       "participants": 76,
       "takeaway": "We opened part of the sale to the public at the holiday boutique. That brought a big jump and a lot of new people to the candles.",
       "posts": [
@@ -647,9 +647,9 @@
           "name": "Candle sale",
           "kind": "candle-sale",
           "slug": "candle-sale-2024",
-          "raised": 4660,
-          "orders": 65,
-          "candles": 174
+          "raised": 2925,
+          "orders": 26,
+          "candles": 107
         },
         {
           "name": "Online",
@@ -657,6 +657,14 @@
           "raised": 2350,
           "orders": 13,
           "candles": 90
+        },
+        {
+          "name": "Mt. Olivet Holiday Boutique",
+          "kind": "special-event",
+          "slug": "holiday-boutique-2024",
+          "raised": 1735,
+          "orders": 39,
+          "candles": 67
         }
       ],
       "supported": [
