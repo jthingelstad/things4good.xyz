@@ -16,20 +16,21 @@ const METRICS = ["src/_data/metrics.js", "src/_data/events.json", "src/_data/sal
 const CANDLES = ["src/_data/candles.json"];
 const SEATS = ["src/_data/makerNightSeats.json"];
 const CAUSES = ["src/_data/causes.json"];
-// The payment cards are an include printed on two pages, so it dates both.
+// The payment cards are an include, so it dates the page that prints it.
+// The sign-up form for sale news is an include too, on the two pages below.
+const UPDATES = ["src/_includes/updates-form.njk"];
 const PAYMENT = ["src/_includes/payment-methods.njk", ...SITE];
 const DATA_SOURCES = {
-  "src/index.njk": [...METRICS, ...CANDLES, ...SEATS, ...CAUSES],
+  "src/index.njk": [...METRICS, ...CANDLES, ...SEATS, ...CAUSES, ...UPDATES],
   "src/faq.njk": METRICS,
   "src/impact.njk": METRICS,
   "src/event.njk": [...METRICS, ...CAUSES],
   "src/stats.njk": METRICS,
   "src/maker-night.njk": [...SITE, ...SEATS],
-  "src/preorder.njk": PAYMENT,
   "src/pay.njk": PAYMENT,
   "src/care.njk": SITE,
   "src/candles.njk": [...CANDLES, ...SITE],
-  "src/order.njk": [...CANDLES, ...SITE, ...CAUSES],
+  "src/order.njk": [...METRICS, ...CANDLES, ...CAUSES, ...UPDATES],
 };
 
 const git = (args, cwd) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();

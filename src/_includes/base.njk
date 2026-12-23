@@ -39,15 +39,15 @@
     <b>Things&nbsp;<span class="four">4</span>&nbsp;Good</b>
   </a>
   <nav class="nav-links">
-    <a href="/#sale"{% if page.url == "/" %} aria-current="page"{% endif %}>Fundraiser</a>
     <a href="/candles/"{% if page.url == "/candles/" %} aria-current="page"{% endif %}>Candles</a>
+    <a href="/order/"{% if page.url == "/order/" %} aria-current="page"{% endif %} data-tinylytics-event="order.link" data-tinylytics-event-value="menu">Order</a>
     <a href="/impact/"{% if page.url == "/impact/" %} aria-current="page"{% endif %}>Impact</a>
     <a href="/stats/"{% if page.url == "/stats/" %} aria-current="page"{% endif %}>Numbers</a>
     {% if site.makerNight %}<a href="/maker-night/"{% if page.url == "/maker-night/" %} aria-current="page"{% endif %}>Maker Night</a>{% endif %}
     <a href="/faq/"{% if page.url == "/faq/" %} aria-current="page"{% endif %}>FAQ</a>
   </nav>
   <span class="nav-date">{% block navDate %}{% if not orders.saleOver %}{{ site.saleDates }}{% elif site.nextSaleDates %}{{ site.nextSaleDates }}{% endif %}{% endblock %}</span>
-  {% block navCta %}{% if orders.open %}<a class="btn btn--primary nav-cta" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="nav">{{ "Preorder" if orders.preorder else "Order candles" }}</a>{% elif orders.saleOn %}<a class="btn btn--primary nav-cta" href="/{{ site.saleYear }}/">Sale this weekend</a>{% else %}<a class="btn btn--primary nav-cta" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="nav" target="_blank" rel="noopener">Get updates</a>{% endif %}{% endblock %}
+  {% block navCta %}{% if orders.open %}<a class="btn btn--primary nav-cta" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="nav">{{ "Preorder" if orders.preorder else "Order candles" }}</a>{% elif orders.saleOn %}<a class="btn btn--primary nav-cta" href="/{{ site.saleYear }}/">Sale this weekend</a>{% else %}<a class="btn btn--primary nav-cta" href="/#subscribe" data-tinylytics-event="updates.click" data-tinylytics-event-value="nav">Get updates</a>{% endif %}{% endblock %}
 </header>
 
 <main id="top">
@@ -75,12 +75,11 @@
       <div class="fcols">
         <div class="fcol">
           <h4>Explore</h4>
-          <a href="/#sale">Fundraiser</a>
           <a href="/candles/">Candles</a>
+          <a href="/order/">Order</a>
           <a href="/impact/">Impact</a>
           <a href="/stats/">Numbers</a>
           {% if site.makerNight %}<a href="/maker-night/">Maker Night</a>{% endif %}
-          <a href="/preorder/">Preorder &amp; Pickup</a>
           <a href="/pay/">Pay</a>
           <a href="/care/">Candle Care</a>
           <a href="/faq/">FAQ</a>

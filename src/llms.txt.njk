@@ -20,7 +20,7 @@ eleventyExcludeFromCollections: true
 - [The {{ causes.year }} sale](https://things4good.xyz/{{ causes.year }}/): this year's causes, who picked each one and why; each past sale has its own page too, listed under Sales
 {%- endif %}
 - [Numbers](https://things4good.xyz/stats/): dollars raised, candles sold, growth by year and candle math
-- [Preorder](https://things4good.xyz/preorder/): ordering ahead, pickup and payment methods
+- [Order](https://things4good.xyz/order/): the order form while online orders are open (about a week before the fall sale, and again after it), how ordering and pickup work, and a sign-up for sale news the rest of the year
 - [Pay](https://things4good.xyz/pay/): Venmo, Cash App, Zelle and Apple Pay with pay buttons and QR codes, plus cash and check
 - [Candle care](https://things4good.xyz/care/): how to burn a wooden-wick candle, the same tips as the card that comes home with every candle
 - [FAQ](https://things4good.xyz/faq/): how it works, what it costs and where the money goes
@@ -41,17 +41,19 @@ Each scent is a ${{ site.pricePerCandle }} donation unless noted.
 {%- for extra in candles.extras -%}
 - {{ extra.name | safe }} (${{ extra.donation }}): {{ extra.description | safe }}
 {% endfor %}
-## Sales
+## Results by year
+
+Everything raised in a year, at the candle sale, online (an order placed ahead of the sale or after it) or at a market, is shared among that year's non-profits.
 
 {% for event in metrics.eventList -%}
-- [{{ event.name | safe }}](https://things4good.xyz/{{ event.path }}/){% if (event.year | string) not in event.name %} ({{ event.year }}){% endif %}: ${{ event.raisedDisplay }}{% if event.candles %} from {{ event.candles }} candles and {{ event.participants }} participants{% endif %}, {% if event.orgCount %}for {{ event.orgCount }} {{ "non-profit" if event.orgCount == 1 else "non-profits" }}{% else %}with the non-profit still to be chosen{% endif %}. {{ event.takeaway | safe }}
+- [{{ event.year }}](https://things4good.xyz/{{ event.path }}/): ${{ event.raisedDisplay }} from {{ event.candles }} candles in {{ event.orders }} orders, for {{ event.orgCount }} non-profits{% if event.channels.length > 1 %} ({% for c in event.channels %}{{ c.name | safe }} ${{ c.raisedDisplay }}{{ ", " if not loop.last }}{% endfor %}){% endif %}. {{ event.takeaway | safe }}
 {% endfor %}
 ## Non-profits supported
 
 Newest first, with the family member who picked each one ("Everyone" for a shared pick).
 
 {% for org in metrics.nonprofits | reverse -%}
-- [{{ org.name | safe }}]({{ org.url }}) ({{ org.eventName | safe }}, picked by {{ org.who }}): {{ org.blurb | safe }}
+- [{{ org.name | safe }}]({{ org.url }}) ({{ org.year }}, picked by {{ org.who }}): {{ org.blurb | safe }}
 {% endfor %}
 ## Optional
 

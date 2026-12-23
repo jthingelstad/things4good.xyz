@@ -28,25 +28,48 @@
     <p class="ev-note">Pick up preorders anytime during the sale. Hours and the address come by email: join the <a href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="event-head" target="_blank" rel="noopener">Candle Fundraiser list</a>, or <a href="mailto:{{ site.email }}">email Jamie</a>.</p>
     {% else %}
     {% if ev.takeaway %}<p class="lead" style="margin-top:18px">{{ ev.takeaway | safe }}</p>{% endif %}
-    {% if ev.candles %}
     <div class="sumstrip">
-      <div class="s acc"><b>${{ ev.raisedDisplay }}</b><span>Raised</span></div>
+      <div class="s acc"><b>${{ ev.raisedDisplay }}</b><span>Raised{% if ev.growthDisplay %} &middot; {{ ev.growthDisplay }}{% endif %}</span></div>
       <div class="s"><b>{{ ev.candles }}</b><span>Candles</span></div>
-      <div class="s"><b>{{ ev.participants }}</b><span>Folks took part</span></div>
+      <div class="s"><b>{{ ev.orders }}</b><span>Orders</span></div>
       <div class="s acc2"><b>{{ ev.picks | length }}</b><span>Organizations</span></div>
     </div>
     {% endif %}
-    {% for o in ev.alsoThatYear %}<p class="ev-note">Plus <a href="/{{ o.path }}/">${{ o.raisedDisplay }} from the {{ o.name }}</a> that year.</p>{% endfor %}
-    {% endif %}
   </div>
 </section>
+
+{% if ev.hasChannels %}
+<!-- ============================ WHERE IT WAS SOLD ============================ -->
+<section class="section" id="channels" style="padding-block:clamp(20px,3vw,32px)">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t">Where the candles were sold.</h2>
+      <p class="lead">Online is every order placed ahead of the sale or after it. All of it goes to the same non-profits.</p>
+    </div>
+    <div class="chan-card">
+      <div class="chan-bar" role="img" aria-label="{% for c in ev.channels %}{{ c.name }} {{ c.sharePct }}%{% if not loop.last %}, {% endif %}{% endfor %}">
+        {% for c in ev.channels %}<i class="chan--{{ c.key }}" style="flex:{{ c.raised }}" title="{{ c.name }}: ${{ c.raisedDisplay }}"></i>{% endfor %}
+      </div>
+      <table class="chan-table">
+        <thead><tr><th scope="col">Where</th><th scope="col">Raised</th><th scope="col">Share</th><th scope="col">Orders</th><th scope="col">Candles</th></tr></thead>
+        <tbody>
+          {% for c in ev.channels %}
+          <tr><th scope="row"><i class="sw chan--{{ c.key }}"></i>{{ c.name }}</th><td>${{ c.raisedDisplay }}</td><td>{{ c.sharePct }}%</td><td>{{ c.orders }}</td><td>{{ c.candles }}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th scope="row">{{ ev.year }}</th><td>${{ ev.raisedDisplay }}</td><td></td><td>{{ ev.orders }}</td><td>{{ ev.candles }}</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <!-- ============================ THE PICKS ============================ -->
 <section class="section" id="picks" style="padding-top:clamp(20px,3vw,32px)">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="t">{{ "Who picked each one, and why." if ev.hasNotes else ("Who picked each one." if ev.kind == "candle-sale" else ("Where it went." if ev.picks.length else "Where it goes.")) }}</h2>
-      {% if not ev.picks.length %}<p class="lead">We haven&rsquo;t chosen the non-profit for this one yet. It will be listed here once we do.</p>{% endif %}
+      <h2 class="t">{{ "Who picked each one, and why." if ev.hasNotes else "Who picked each one." }}</h2>
+      {% if not ev.upcoming %}<p class="lead">Everything raised in {{ ev.year }} is shared among these. Each amount is our running tally.</p>{% endif %}
     </div>
     <div class="picks{% if not ev.hasNotes %} picks--plain{% endif %}">
       {% for p in ev.picks %}{% if p.soon %}
@@ -58,7 +81,7 @@
       </article>{% else %}{% set shared = p.who == "Everyone" %}
       <article class="pick{% if not p.reason %} pick--plain{% endif %}" id="{{ p.slug }}">
         <div class="pick-side">
-          <div class="pick-top">{% if p.logo %}<span class="glyph haslogo"><img src="/images/logos/{{ p.logo }}" alt="" /></span>{% else %}<span class="glyph">{{ p.who | first }}</span>{% endif %}<span class="pick-who">{{ "Our shared pick" if shared else (p.who + "’s pick") }}</span></div>
+          <div class="pick-top">{% if p.logo %}<span class="glyph haslogo"><img src="/images/logos/{{ p.logo }}" alt="" /></span>{% else %}<span class="glyph">{{ p.who | first }}</span>{% endif %}<span class="pick-who">{{ "Our shared pick" if shared else (p.who + "’s pick") }}</span>{% if p.fromEvent %}<span class="pick-who">{{ p.fromEvent }}</span>{% endif %}</div>
           <h3><a href="{{ p.url }}" target="_blank" rel="noopener" data-tinylytics-event="nonprofit.visit" data-tinylytics-event-value="{{ p.slug }}">{{ p.name | safe }}</a></h3>
           <p>{{ p.blurb | safe }}</p>
           {% if p.amountDisplay %}<p class="pick-amt"><b>{{ p.amountDisplay }}</b> raised</p>{% endif %}
@@ -78,12 +101,74 @@
   </div>
 </section>
 
-{% if ev.posts.length %}
-<!-- ============================ THE WRITE-UPS ============================ -->
-<section class="section section--paper2" id="writeups">
+{% if ev.scents.length or ev.orderSizes.length %}
+<!-- ============================ THE NUMBERS ============================ -->
+<section class="section section--paper2" id="numbers">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="t">What Jamie wrote about this sale.</h2>
+      <h2 class="t">{{ ev.year }} in numbers.</h2>
+      {% if ev.statsNote %}<p class="lead">{{ ev.statsNote }}</p>{% endif %}
+    </div>
+    <div class="year-numbers">
+      {% if ev.scents.length %}
+      <div class="histogram">
+        <div class="chart-title">
+          <h3>Scents</h3>
+          <span>Candles sold</span>
+        </div>
+        {% for s in ev.scents %}
+        <div class="hrow hrow--named">
+          <span>{{ s.name }}</span>
+          <i style="width:{{ s.barPct }}%"></i>
+          <b>{{ s.sold }}</b>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if ev.orderSizes.length %}
+      <div class="histogram">
+        <div class="chart-title">
+          <h3>Order sizes</h3>
+          <span>Candles &middot; orders</span>
+        </div>
+        {% for d in ev.orderSizes %}
+        <div class="hrow">
+          <span>{{ d.candles }}</span>
+          <i style="width:{{ d.barPct }}%"></i>
+          <b>{{ d.transactions }}</b>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if ev.payments.length %}
+      <div class="payment-lab">
+        <div class="chart-title">
+          <h3>How people paid</h3>
+          <span>Recorded payments</span>
+        </div>
+        <div class="pay-bars">
+          {% for p in ev.payments %}
+          <div class="pay-row">
+            <span>{{ p.method }}</span>
+            <i style="width:{{ p.sharePct }}%"></i>
+            <b>{{ p.count }}</b>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <p class="impact-link">Every year side by side is on the <a href="/stats/">Numbers page &rarr;</a></p>
+  </div>
+</section>
+{% endif %}
+
+{% if ev.posts.length %}
+<!-- ============================ THE WRITE-UPS ============================ -->
+<section class="section" id="writeups">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t">What Jamie wrote about {{ ev.year }}.</h2>
     </div>
     <div class="journal-grid">
       {% for post in ev.posts %}
@@ -99,11 +184,11 @@
 </section>
 {% endif %}
 
-<!-- ============================ EVERY SALE ============================ -->
+<!-- ============================ EVERY YEAR ============================ -->
 <section class="section" id="every-sale" style="padding-block:clamp(24px,3.4vw,40px)">
   <div class="wrap">
-    <nav class="ev-nav" aria-label="Every sale">
-      <span class="ev-nav-label">Every sale</span>
+    <nav class="ev-nav" aria-label="Every year">
+      <span class="ev-nav-label">Every year</span>
       {% for e in metrics.eventPages %}<a href="/{{ e.path }}/"{% if e.path == ev.path %} aria-current="page"{% endif %}>{{ e.navLabel }}</a>
       {% endfor %}<a href="/impact/">Every cause &rarr;</a>
     </nav>
