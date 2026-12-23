@@ -86,7 +86,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
         <p>Pick your scents at the sale and choose where your donation goes, or order ahead and pick them up there.</p>{% endif %}
       </div>
       <div class="mn-act">
-        {% if orders.open %}<a class="btn btn--primary" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="candles">{{ "Preorder candles" if orders.preorder else "Order candles" }} <span class="arr">&rarr;</span></a>{% else %}<a class="btn btn--primary" href="/order/">How ordering works <span class="arr">&rarr;</span></a>{% endif %}
+        {% if orders.open %}<a class="btn btn--primary" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="candles">{{ "Preorder candles" if orders.preorder else "Order candles" }} <span class="arr">&rarr;</span></a>{% else %}<a class="btn btn--primary" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="candles">How ordering works <span class="arr">&rarr;</span></a>{% endif %}
         <span class="small">Or email <a href="mailto:{{ site.email }}" style="color:var(--marigold);font-weight:700">{{ site.email }}</a></span>
       </div>
     </div>
