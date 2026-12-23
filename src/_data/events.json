@@ -1,5 +1,5 @@
 {
-  "_note": "Sale events — the single source of truth for the whole site. Each event has an EXACT `raised` total; the nested `supported[]` amounts come from each year's tally and sum to it: pretty exact, though reconciliation can leave small differences (Jamie, 2026-11-06). `kind` is exactly 'candle-sale' or 'special-event'. Candle-sale events also carry `candles` and `participants`. Every aggregate (totals, growth, chart heights, candle math, grand total) is computed in metrics.js — never hardcode it. Site config (pricePerCandle, candleConstants, tightestRace) lives in site.json. A supported org's `reason` is the picker's note in full, never trimmed (the blog's words, typos fixed); an optional `post` links the picker's own blog post about it.",
+  "_note": "Sale events — the single source of truth for the whole site. Each event has an EXACT `raised` total; the nested `supported[]` amounts come from each year's tally and sum to it: pretty exact, though reconciliation can leave small differences (Jamie, 2026-11-06). `kind` is exactly 'candle-sale' or 'special-event'. Candle-sale events also carry `candles`. `people` is how many different buyers every year had together, each counted once, plus one for each order with no name (Jamie, 2026-12-23). Every aggregate (totals, growth, chart heights, candle math, grand total) is computed in metrics.js — never hardcode it. Site config (pricePerCandle, candleConstants, tightestRace) lives in site.json. A supported org's `reason` is the picker's note in full, never trimmed (the blog's words, typos fixed); an optional `post` links the picker's own blog post about it.",
   "events": [
     {
       "slug": "candle-sale-2021",
@@ -9,7 +9,6 @@
       "raised": 4757,
       "atEvent": 3453,
       "candles": 134,
-      "participants": 85,
       "takeaway": "The first year. Friends and neighbors showed up, picked causes, and we figured we should do this again.",
       "posts": [
         {
@@ -70,7 +69,6 @@
       "raised": 5217,
       "atEvent": 3964,
       "candles": 180,
-      "participants": 84,
       "takeaway": "The second sale grew past the first, and we got better notes on what people loved, from scents to the little extras on the table.",
       "posts": [
         {
@@ -137,7 +135,6 @@
       "raised": 5755,
       "atEvent": 3030,
       "candles": 226,
-      "participants": 82,
       "takeaway": "More scents meant more to learn. This was the year we started treating the sale like a tiny retailer and using the data to plan.",
       "posts": [
         {
@@ -204,7 +201,6 @@
       "raised": 5275,
       "atEvent": 2925,
       "candles": 197,
-      "participants": 76,
       "takeaway": "We opened part of the sale to the public at the holiday boutique. That brought a big jump and a lot of new people to the candles.",
       "posts": [
         {
@@ -287,7 +283,6 @@
       "raised": 9048,
       "atEvent": 5613,
       "candles": 321,
-      "participants": 73,
       "takeaway": "Our biggest year yet, and the closest split between causes we’ve had.",
       "posts": [
         {
@@ -385,7 +380,6 @@
       "raised": 8260,
       "atEvent": 3915,
       "candles": 278,
-      "participants": 75,
       "supported": [
         {
           "slug": "cure-alzheimers-fund",
@@ -876,5 +870,6 @@
         }
       ]
     }
-  ]
+  ],
+  "people": 262
 }
