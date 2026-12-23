@@ -39,8 +39,14 @@ card:
   <div class="wrap">
     <div class="ledger-head">
       <h2 class="t">Every non-profit we&rsquo;ve supported.</h2>
-      <p class="lead">Look at a single sale year, follow one family member&rsquo;s causes, or sort the list by amount raised.</p>
+      <p class="lead">Look at a single year, follow one family member&rsquo;s causes, or sort the list by amount raised. Everything raised in a year, at the sale, online or at a market, is shared among that year&rsquo;s non-profits.</p>
     </div>
+
+    <nav class="ev-nav" aria-label="Every year" style="margin-bottom:clamp(18px,3vw,28px)">
+      <span class="ev-nav-label">Each year&rsquo;s results</span>
+      {% for ev in metrics.eventList %}<a href="/{{ ev.path }}/">{{ ev.year }} &middot; ${{ ev.raisedDisplay }}</a>
+      {% endfor %}
+    </nav>
 
     <div class="controls" id="controls">
       <div class="ctrl select">
@@ -54,11 +60,11 @@ card:
         </select>
       </div>
       <div class="ctrl select">
-        <label class="lab" for="eventSel">Event</label>
+        <label class="lab" for="eventSel">Year</label>
         <select id="eventSel">
-          <option value="all">All events</option>
+          <option value="all">All years</option>
           {% for ev in metrics.eventList %}
-          <option value="{{ ev.slug }}">{{ ev.name }}{% if ev.kind == "special-event" %} ({{ ev.year }}){% endif %}</option>
+          <option value="{{ ev.slug }}">{{ ev.name }}</option>
           {% endfor %}
         </select>
       </div>
@@ -99,9 +105,9 @@ card:
           <span class="jyear">{{ ev.year }}</span>
           <span class="jraised">${{ ev.raisedDisplay }}</span>
         </div>
-        <h3>{{ ev.name }}</h3>
+        <h3><a href="/{{ ev.year }}/" style="color:inherit;text-decoration:none">The {{ ev.year }} sale</a></h3>
         <p class="annual-takeaway">{{ ev.takeaway }}</p>
-        <p>{{ ev.candles }} candles &middot; {{ ev.participants }} folks &middot; {{ ev.posts.length }} {% if ev.posts.length == 1 %}post{% else %}posts{% endif %}</p>
+        <p>{{ ev.candles }} candles &middot; {{ ev.orders }} orders &middot; {{ ev.posts.length }} {% if ev.posts.length == 1 %}post{% else %}posts{% endif %}</p>
         <div class="post-list">
           {% for post in ev.posts %}
           <a href="{{ post.url }}" target="_blank" rel="noopener"><span>{{ post.type }}</span>{{ post.title }} <i aria-hidden="true">&rarr;</i></a>
@@ -133,8 +139,9 @@ card:
 
 {% block scripts %}
 <script>
-  // ---- data (flattened from src/_data/events.json via metrics.nonprofits) ----
-  // per-org `amount` is the figure from each year's tally: pretty exact, reconciliation aside.
+  // ---- data (each year's non-profits, from src/_data/events.json via metrics.nonprofits) ----
+  // per-org `amount` is the figure from the year's tally: pretty exact, reconciliation aside.
+  // `event` is the year, and `eventName` a market's name when the pick came from one.
   // `logo`: a filename in src/images/logos/ (e.g. "oceanites.png"); shown as the card icon when set.
   // `reason`: the picker's own words; "" hides the "Why … picked it" details (e.g. 2021–22, not yet backfilled).
   const ORGS = {{ metrics.nonprofits | dump | safe }};

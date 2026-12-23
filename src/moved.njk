@@ -1,0 +1,24 @@
+---js
+{
+  // An address that used to be a page of its own (metrics.moved): a market's page, now part of
+  // its year, and Preorder & Pickup, now part of the order page. Sends people on, and tells
+  // search engines where the page went.
+  pagination: { data: "metrics.moved", size: 1, alias: "old" },
+  permalink: "/{{ old.from }}/",
+  eleventyExcludeFromCollections: true,
+  layout: false,
+}
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{ old.name }} &mdash; Things 4 Good</title>
+<meta name="robots" content="noindex" />
+<link rel="canonical" href="https://things4good.xyz{{ old.to }}" />
+<meta http-equiv="refresh" content="0; url={{ old.to }}" />
+</head>
+<body>
+<p>This page has moved to <a href="{{ old.to }}">things4good.xyz{{ old.to }}</a>.</p>
+</body>
+</html>

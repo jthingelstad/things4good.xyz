@@ -21,7 +21,7 @@ card:
       <p class="lead">Since 2021, our family has hand poured hundreds of wood-wick candles and held an annual candle fundraiser to raise money for causes we believe in. We make the candles with love and all of the proceeds go to non-profits!</p>
       <div class="hero-cta">
         {% if orders.open %}<a class="btn btn--primary" href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-hero">{{ "Preorder candles" if orders.preorder else "Order candles" }} <span class="arr">&rarr;</span></a>
-        <a class="btn btn--ghost" href="/candles/">See the scents</a>{% else %}<a class="btn btn--primary" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-hero" target="_blank" rel="noopener">Get sale updates <span class="arr">&rarr;</span></a>
+        <a class="btn btn--ghost" href="/candles/">See the scents</a>{% else %}<a class="btn btn--primary" href="#subscribe" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-hero">Get sale updates <span class="arr">&rarr;</span></a>
         <a class="btn btn--ghost" href="#good">See the impact</a>{% endif %}
       </div>
     </div>
@@ -51,18 +51,27 @@ card:
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">The good, year by year.</h2>
-      <p class="lead">Every fall folks show up and buy candles, and it adds up. Here&rsquo;s how the fundraiser has grown since we started in 2021.</p>
+      <p class="lead">Every fall folks show up and buy candles, and it adds up. Here&rsquo;s how the fundraiser has grown since we started in {{ (metrics.perYear | first).year }}. Pick a year to see where it went.</p>
     </div>
 
     <div class="impact-chart">
       {% for y in metrics.perYear %}
-      <a class="bar{% if y.isLatest %} now{% endif %}" href="/{{ y.year }}/" data-tinylytics-event="chart.year" data-tinylytics-event-value="{{ y.year }}" aria-label="See the {{ y.year }} sale"><span class="val">${{ y.yearTotalDisplay }}</span><span class="col" style="height:{{ y.barHeightPct }}%">{% if y.eventsRaised %}<span class="seg seg--event" style="flex:{{ y.eventsRaised }}" title="{{ y.yearEvents[0].name }}: ${{ y.eventsRaisedDisplay }}"></span>{% endif %}<span class="seg seg--candle" style="flex:{{ y.raised }}"></span></span><span class="yr">{{ y.year }}</span></a>
+      <a class="bar{% if y.isLatest %} now{% endif %}" href="/{{ y.year }}/" data-tinylytics-event="chart.year" data-tinylytics-event-value="{{ y.year }}" aria-label="{{ y.year }}: ${{ y.raisedDisplay }} raised.{% for c in y.channels %} {{ c.name }} ${{ c.raisedDisplay }}{{ "," if not loop.last else "." }}{% endfor %}"><span class="val">${{ y.raisedDisplay }}</span><span class="col" style="height:{{ y.barHeightPct }}%">{% for c in y.channels | reverse %}<span class="seg seg--{{ c.key }}" style="flex:{{ c.raised }}" title="{{ c.name }}: ${{ c.raisedDisplay }}"></span>{% endfor %}</span><span class="yr">{{ y.year }}</span></a>
       {% endfor %}
     </div>
     <div class="chart-legend">
-      <span class="lg"><i class="sw sw--candle"></i> Candle sale</span>
-      <span class="lg"><i class="sw sw--event"></i> Markets &amp; events</span>
+      {% for c in metrics.channelLegend %}<span class="lg"><i class="sw chan--{{ c.key }}"></i> {{ c.label }}</span>
+      {% endfor %}
     </div>
+
+    {% set ly = metrics.latest %}
+    {% if ly.channels.length > 1 %}
+    <a class="chan-card latest-year" href="/{{ ly.year }}/" data-tinylytics-event="chart.year" data-tinylytics-event-value="{{ ly.year }}-channels">
+      <span class="ly-head"><b>{{ ly.year }}: ${{ ly.raisedDisplay }}</b><span>{{ ly.candles }} candles in {{ ly.orders }} orders &rarr;</span></span>
+      <span class="chan-bar" aria-hidden="true">{% for c in ly.channels %}<i class="chan--{{ c.key }}" style="flex:{{ c.raised }}"></i>{% endfor %}</span>
+      <span class="ly-parts">{% for c in ly.channels %}<span><i class="sw chan--{{ c.key }}"></i> {{ c.name }} <b>${{ c.raisedDisplay }}</b> &middot; {{ c.sharePct }}%</span>{% endfor %}</span>
+    </a>
+    {% endif %}
 
     <div class="impact-foot">
       {% for stat in metrics.footStats %}
@@ -262,10 +271,8 @@ card:
 <section class="section section--pine subscribe" id="subscribe">
   <div class="wrap">
     <h2 class="t" style="max-width:20ch;margin-inline:auto">Get the fall candle sale announcement.</h2>
-    <p class="lead" style="margin:18px auto 0;text-align:center">Sign up to our family mailing list and check <b style="color:#fff">Candle Fundraiser</b> to be notified about sale dates, new scents and preorders. We hope to see you there!</p>
-    <div class="sub-form" style="max-width:none">
-      <a class="btn btn--primary" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-subscribe" target="_blank" rel="noopener">Get sale updates <span class="arr">&rarr;</span></a>
-    </div>
+    <p class="lead" style="margin:18px auto 0;text-align:center">We sell candles once a year, in November and December. Leave your email and we&rsquo;ll tell you about sale dates, new scents and preorders. We hope to see you there!</p>
+    {% set spot = "home-subscribe" %}{% include "updates-form.njk" %}
   </div>
 </section>
 

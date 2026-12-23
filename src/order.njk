@@ -26,9 +26,10 @@ card:
       name: "We’re counting what’s left."
       summary: "Online orders reopen soon for a week, with whatever candles we have."
     closed:
-      kicker: "Online orders"
-      name: "Online orders are closed."
-      summary: "We open them about a week before the fall sale, and again for a week after it."
+      kicker: "Candle season"
+      name: "We sell candles in November and December."
+      accent: "November and December."
+      summary: "Leave your email and we’ll tell you when online orders open."
 ---
 {% extends "base.njk" %}
 
@@ -63,10 +64,17 @@ card:
       <p class="lead" style="margin-top:18px">The {{ site.saleYear }} sale is over. Thank you! Online orders are paused while we count, and they reopen {{ orders.reopens or "soon" }} for a week with whatever candles we have.</p>
     </div>
     <div data-window="closed"{% if shown != "closed" %} hidden{% endif %}>
-      <p class="eyebrow">Online orders</p>
-      <h1 {{ h1 | safe }}>Online orders are closed.</h1>
-      <p class="lead" style="margin-top:18px">We open them about a week before the fall sale, and again for a week after it. Get sale updates and you&rsquo;ll hear first.</p>
+      <p class="eyebrow">Candle season</p>
+      <h1 {{ h1 | safe }}>We sell candles in November and December.</h1>
+      <p class="lead" style="margin-top:18px">Things 4 Good is one candle sale a year, every fall{% if site.nextSaleDates and orders.saleOver %}. The next one is <b style="color:var(--ink)">{{ site.nextSaleDates }}</b>{% endif %}. Online orders open about a week before the sale and again after it, so the order form is put away until then. Leave your email and we&rsquo;ll tell you when it opens.</p>
+      {% set spot = "order-shut" %}{% include "updates-form.njk" %}
+      <div class="ev-cta">
+        <a class="btn btn--ghost" href="/candles/">See the candles</a>
+        <a class="btn btn--ghost" href="/{{ metrics.latest.year }}/">See what {{ metrics.latest.year }} raised</a>
+        <a class="btn btn--ghost" href="mailto:{{ site.email }}">Email us</a>
+      </div>
     </div>
+    {# The buttons for a pause. Closed for the season has its own form and links above, so these hide. #}
     <div class="ev-cta" id="order-shut"{% if orders.open %} hidden{% endif %}>
       {% if orders.saleOn %}<a class="btn btn--primary" href="/{{ site.saleYear }}/">See the sale <span class="arr">&rarr;</span></a>{% endif %}
       <a class="btn {{ 'btn--ghost' if orders.saleOn else 'btn--primary' }}" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="order-shut" target="_blank" rel="noopener">Get sale updates{% if not orders.saleOn %} <span class="arr">&rarr;</span>{% endif %}</a>
@@ -75,7 +83,7 @@ card:
   </div>
 </section>
 
-<section class="section" id="order" style="padding-top:clamp(20px,3vw,32px)">
+<section class="section" id="order" style="padding-top:clamp(20px,3vw,32px)"{% if shown == "closed" %} hidden{% endif %}>
   <div class="wrap">
     <noscript><p class="order-message">This form needs JavaScript. Email <a href="mailto:{{ site.email }}">{{ site.email }}</a> and we&rsquo;ll take your order that way.</p></noscript>
     <p class="order-message" id="order-status" role="status" aria-live="polite"{% if not orders.open %} hidden{% endif %}>{{ "Loading the scents…" if orders.preorder else "Checking what we have left…" }}</p>
@@ -148,6 +156,39 @@ card:
       <p id="order-done-next"></p>
       <p>This page is your confirmation, so nothing is emailed automatically. Questions? Email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
     </div>
+  </div>
+</section>
+
+<!-- ============================ HOW IT WORKS ============================ -->
+<section class="section section--paper2" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t">How ordering works.</h2>
+      <p class="lead">{% if orders.saleOver %}Lots of people buy candles as gifts, and the ones left from the sale go online after it.{% else %}Lots of people buy candles as gifts, and ordering ahead sets your scents aside before anything sells out. Just getting a couple? Come by the sale, no order needed.{% endif %}</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        {% if orders.open %}<h3>Order online</h3>
+        <p>Choose your scents and how many of each, and leave your name and email. Then send your donation the way that&rsquo;s easiest.</p>
+        {% else %}<h3>Watch for the email</h3>
+        <p>We&rsquo;ll tell Candle Fundraiser subscribers when online orders open, about a week before the sale.</p>{% endif %}
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        {% if orders.saleOver and orders.open %}<h3>We set them aside</h3>
+        <p>We pull your candles from what&rsquo;s left and set them aside with your name on them.</p>
+        {% else %}<h3>We pour &amp; prep</h3>
+        <p>We pour your candles, let them cure and add Mazie&rsquo;s labels, then set them aside with your name on them.</p>{% endif %}
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        {% if orders.saleOver and orders.open %}<h3>Pick up or get it delivered</h3>
+        <p>Jamie emails the pickup details after you order, or we deliver at work if you&rsquo;re on the SPS team.{% else %}<h3>Pick up at the sale</h3>
+        <p>Collect your order anytime during the sale{% if not orders.saleOver %}, <b>{{ site.saleDates | safe }}</b>,{% endif %} or have it delivered at work if you&rsquo;re on the SPS team.{% endif %} Online orders are divided evenly across the four causes, or across the ones you leave checked on the form.</p>
+      </div>
+    </div>
+    <p class="impact-link">Each candle is a <b>${{ site.pricePerCandle }} donation</b>, and you can pay whatever way is easiest. <a href="/pay/">Ways to pay &rarr;</a></p>
   </div>
 </section>
 

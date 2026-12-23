@@ -1,0 +1,14 @@
+{#- The sign-up form for sale news: the family's mailing list (Buttondown, `things4good`) with
+    Candle Fundraiser ticked. A plain form post straight to Buttondown's embed endpoint, which is
+    how Buttondown asks for it (never fetch: it may need to show its own check). Nothing of ours
+    sits in between, and no address is kept on this site. `spot` names the place for Tinylytics. -#}
+<form class="updates-form" action="https://buttondown.com/api/emails/embed-subscribe/things4good" method="post">
+  <label for="updates-email-{{ spot }}">Your email</label>
+  <div class="updates-row">
+    <input id="updates-email-{{ spot }}" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
+    <input type="hidden" name="tag" value="Candle Fundraiser" />
+    <input type="hidden" name="embed" value="1" />
+    <button class="btn btn--primary" type="submit" data-tinylytics-event="updates.click" data-tinylytics-event-value="{{ spot }}">Get sale updates <span class="arr">&rarr;</span></button>
+  </div>
+  <p class="updates-fine">This adds you to our family mailing list for the Candle Fundraiser: sale dates, new scents and when online orders open.</p>
+</form>

@@ -10,6 +10,7 @@
     "start": "eleventy --serve",
     "build": "eleventy",
     "clean": "rm -rf _site",
+    "data": "node scripts/data.mjs",
     "test": "node --test",
     "test:e2e": "node --test \"tests/e2e/*.cjs\"",
     "test:orders": "node --test tests/integration/orders-throwaway.mjs",

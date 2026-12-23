@@ -1,6 +1,7 @@
 // Computed metrics — the single derived layer for the whole site.
-// Everything here is calculated from the two hand-edited sources of truth:
-//   _data/events.json (sale events + the nonprofits each one supported)
+// Everything here is calculated from:
+//   _data/events.json and saleStats.json, written from the family's Grist document by `npm run data`
+//     (each year's total, channels and non-profits; each year's order statistics)
 //   _data/site.json   (global config: price, candle constants, tightest race)
 // Templates read `metrics.*` and never hardcode totals/growth/heights.
 // Eleventy exposes this file's export as the `metrics` global (filename = key).
@@ -23,10 +24,11 @@ module.exports = (() => {
     .filter((e) => e.kind === "candle-sale")
     .sort((a, b) => a.year - b.year);
   const specialEvents = events.filter((e) => e.kind === "special-event");
-  // Where an event's own page lives (src/event.njk). A candle sale is /<year>/
-  // before and after it happens, so one link serves the pre-sale email and the
-  // write-up.
-  const eventPath = (e) => (e.kind === "candle-sale" ? String(e.year) : e.slug);
+  // The year is the unit (Jamie, 2026-12-23): a year's non-profits share everything raised that
+  // year, wherever the candles were sold. `years` comes from Grist with the year's total, its
+  // orders and candles, its channels (they add up to the total) and its non-profits.
+  const years = [...data.years].sort((a, b) => a.year - b.year);
+  const saleOf = (year) => candleSaleEvents.find((e) => e.year === year);
   const postsForEvent = (e) =>
     (e.posts || []).map((p, index) => ({
       ...p,
@@ -36,152 +38,190 @@ module.exports = (() => {
       eventKind: e.kind,
       eventName: e.name,
     }));
+  const postsForYear = (year) =>
+    events
+      .filter((e) => e.year === year)
+      .sort((a, b) => (a.kind === "candle-sale" ? -1 : 1) - (b.kind === "candle-sale" ? -1 : 1))
+      .flatMap(postsForEvent);
 
-  // Money raised at a special event in a given candle-sale year (for the stacked bars).
-  const specialRaisedInYear = (year) =>
-    specialEvents.filter((e) => e.year === year).reduce((s, e) => s + e.raised, 0);
-
-  const latestYear = Math.max(...candleSaleEvents.map((e) => e.year));
-  // Bars stack candle sale + special events, so heights normalize to the tallest *combined* year.
-  const maxYearTotal = Math.max(
-    ...candleSaleEvents.map((e) => e.raised + specialRaisedInYear(e.year))
-  );
+  const latestYear = Math.max(...years.map((y) => y.year));
+  const maxYearTotal = Math.max(...years.map((y) => y.raised));
   // Tallest bar tops out at this % of the plot, leaving headroom for the $ label above it.
   const BAR_MAX_PCT = 82;
 
+  // ---- the channels: where a sale was made ----
+  // At the candle sale, online (an order placed ahead of a sale or after it), or at a market or
+  // other special event. One colour each, the same on every chart, in this order.
+  const CHANNELS = [
+    { key: "sale", kind: "candle-sale", label: "Candle sale" },
+    { key: "online", kind: "online", label: "Online" },
+    { key: "event", kind: "special-event", label: "Markets & events" },
+  ];
+  const channelKey = (kind) => (CHANNELS.find((c) => c.kind === kind) || CHANNELS[2]).key;
+  const channelOrder = (kind) => CHANNELS.findIndex((c) => c.kind === kind);
+  const channelsOf = (y) =>
+    [...y.channels]
+      .sort((a, b) => channelOrder(a.kind) - channelOrder(b.kind))
+      .map((c) => ({
+        name: c.name,
+        kind: c.kind,
+        key: channelKey(c.kind),
+        raised: c.raised,
+        raisedDisplay: fmt(c.raised),
+        orders: c.orders,
+        candles: c.candles,
+        sharePct: Math.round((c.raised / y.raised) * 100),
+        // within the year's own bar, and against the tallest year
+        widthPct: round1((c.raised / y.raised) * 100),
+      }));
+
   // ---- per-year, carrying a running cumulative + previous-year reference ----
-  // Cumulative + growth are CANDLE-SALE ONLY — the "grown every year" story is about the sale.
-  // Special events only add a stacked segment and feed the grand total.
   let cumulative = 0;
   let prevRaised = null;
-  const perYear = candleSaleEvents.map((e) => {
-    cumulative += e.raised;
-    const growthPct = prevRaised === null ? null : round1(((e.raised - prevRaised) / prevRaised) * 100);
-    const eventsRaised = specialRaisedInYear(e.year);
-    const yearEvents = specialEvents
-      .filter((ev) => ev.year === e.year)
-      .map((ev) => ({ name: ev.name, raisedDisplay: fmt(ev.raised) }));
-    const candleHeightPct = Math.round((e.raised / maxYearTotal) * BAR_MAX_PCT);
-    const eventsHeightPct = Math.round((eventsRaised / maxYearTotal) * BAR_MAX_PCT);
+  const perYear = years.map((y) => {
+    const sale = saleOf(y.year) || {};
+    cumulative += y.raised;
+    const growthPct = prevRaised === null ? null : round1(((y.raised - prevRaised) / prevRaised) * 100);
     const row = {
-      slug: e.slug,
-      year: e.year,
-      raised: e.raised,
-      raisedDisplay: fmt(e.raised),
+      slug: sale.slug || String(y.year),
+      year: y.year,
+      raised: y.raised,
+      raisedDisplay: fmt(y.raised),
       cumulative,
       cumulativeDisplay: fmt(cumulative),
       growthPct,
       growthDisplay: signedPct(growthPct),
-      deltaDollars: prevRaised === null ? null : e.raised - prevRaised,
-      // stacked-bar segments
-      eventsRaised,
-      eventsRaisedDisplay: fmt(eventsRaised),
-      yearTotal: e.raised + eventsRaised,
-      yearTotalDisplay: fmt(e.raised + eventsRaised),
-      yearEvents,
-      candleHeightPct,
-      eventsHeightPct,
-      barHeightPct: candleHeightPct + eventsHeightPct,
-      isLatest: e.year === latestYear,
-      candles: e.candles,
-      participants: e.participants,
-      takeaway: e.takeaway || "",
-      posts: postsForEvent(e),
+      deltaDollars: prevRaised === null ? null : y.raised - prevRaised,
+      orders: y.orders,
+      candles: y.candles,
+      channels: channelsOf(y),
+      barHeightPct: Math.round((y.raised / maxYearTotal) * BAR_MAX_PCT),
+      isLatest: y.year === latestYear,
+      participants: sale.participants || null,
+      takeaway: sale.takeaway || "",
+      posts: postsForYear(y.year),
     };
-    prevRaised = e.raised;
+    prevRaised = y.raised;
     return row;
   });
+  // Which channels any year has used, for a chart's legend.
+  const channelLegend = CHANNELS.filter((c) => perYear.some((y) => y.channels.some((ch) => ch.key === c.key)));
 
   const latest = perYear[perYear.length - 1];
-  const totalRaised = candleSaleEvents.reduce((s, e) => s + e.raised, 0);
-  const eventsTotal = specialEvents.reduce((s, e) => s + e.raised, 0);
-  const grandTotal = totalRaised + eventsTotal;
-  const totalCandles = candleSaleEvents.reduce((s, e) => s + e.candles, 0);
-  const totalParticipants = candleSaleEvents.reduce((s, e) => s + e.participants, 0);
-  const yearCount = candleSaleEvents.length;
-  const avgPerYear = Math.round(totalRaised / yearCount);
+  const grandTotal = years.reduce((s, y) => s + y.raised, 0);
+  const totalCandles = years.reduce((s, y) => s + y.candles, 0);
+  const totalOrders = years.reduce((s, y) => s + y.orders, 0);
+  const totalParticipants = candleSaleEvents.reduce((s, e) => s + (e.participants || 0), 0);
+  const yearCount = years.length;
+  const avgPerYear = Math.round(grandTotal / yearCount);
+  // Everything raised through each channel, all years together.
+  const channelTotals = CHANNELS.map((c) => {
+    const rows = perYear.flatMap((y) => y.channels.filter((ch) => ch.key === c.key));
+    const raised = rows.reduce((s, ch) => s + ch.raised, 0);
+    return {
+      ...c,
+      raised,
+      raisedDisplay: fmt(raised),
+      orders: rows.reduce((s, ch) => s + ch.orders, 0),
+      candles: rows.reduce((s, ch) => s + ch.candles, 0),
+      sharePct: Math.round((raised / grandTotal) * 100),
+    };
+  }).filter((c) => c.raised > 0);
 
-  // ---- the flat nonprofit ledger (every allocation across every event) ----
-  // Replaces the old organizations.json global; feeds the Impact page + home logo wall.
-  const nonprofits = events.flatMap((e) =>
-    e.supported.map((s) => ({
-      ...s,
-      year: e.year,
-      eventKind: e.kind,
-      eventName: e.name,
-      event: e.slug,
-      eventUrl: `/${eventPath(e)}/`,
-    }))
+  // ---- the flat nonprofit ledger (every non-profit of every year) ----
+  // Feeds the Impact page + home logo wall. A special event's own pick (a market's host chose it)
+  // keeps the event's name as a badge.
+  const eventPickOf = (year, slug) =>
+    specialEvents.find((e) => e.year === year && e.supported.some((s) => s.slug === slug));
+  const nonprofits = years.flatMap((y) =>
+    y.supported.map((s) => {
+      const from = eventPickOf(y.year, s.slug);
+      return {
+        ...s,
+        year: y.year,
+        event: String(y.year),
+        eventKind: from ? "special-event" : "year",
+        eventName: from ? from.name : `${y.year} results`,
+        eventUrl: `/${y.year}/`,
+      };
+    })
   );
 
-  // ---- the Impact-page event filter (newest first) ----
-  const eventList = [...events]
-    .sort((a, b) => b.year - a.year || (a.kind === "candle-sale" ? -1 : 1))
-    .map((e) => ({
-      slug: e.slug,
-      path: eventPath(e),
-      name: e.name,
-      year: e.year,
-      kind: e.kind,
-      raised: e.raised,
-      raisedDisplay: fmt(e.raised),
-      candles: e.candles || null,
-      participants: e.participants || null,
-      orgCount: e.supported.length,
-      takeaway: e.takeaway || e.note || "",
-    }));
+  // ---- the Impact-page year filter (newest first) ----
+  const eventList = [...perYear].reverse().map((y) => ({
+    slug: String(y.year),
+    path: String(y.year),
+    name: String(y.year),
+    year: y.year,
+    kind: "year",
+    raised: y.raised,
+    raisedDisplay: y.raisedDisplay,
+    candles: y.candles,
+    orders: y.orders,
+    orgCount: years.find((x) => x.year === y.year).supported.length,
+    takeaway: y.takeaway,
+    channels: y.channels,
+  }));
 
-  // ---- a page per event (src/event.njk), oldest first ----
-  // Finished events read from events.json. This year's sale reads from causes.json
-  // until its picks move to events.json after the sale, at the same URL.
+  // ---- a page per year (src/event.njk), oldest first ----
+  // A finished year reads from events.json. This year's sale reads from causes.json
+  // until its results are in, at the same URL.
   const money = (n) =>
     "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const listNames = (names) =>
     names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
-  const finishedEventPages = [...events]
-    .sort((a, b) => a.year - b.year || (a.kind === "candle-sale" ? -1 : 1))
-    .map((e) => {
-      const sale = e.kind === "candle-sale";
-      const label = sale ? `The ${e.year} candle sale` : `${e.name}, ${e.year}`;
-      const headline = `We raised $${fmt(e.raised)}.`;
-      const takeaway = e.takeaway || e.note || "";
-      return {
-        path: eventPath(e),
-        navLabel: sale ? String(e.year) : `${e.name} ${e.year}`,
-        kind: e.kind,
-        year: e.year,
-        upcoming: false,
-        label,
-        headline,
-        takeaway,
-        raisedDisplay: fmt(e.raised),
-        candles: e.candles || null,
-        participants: e.participants || null,
-        hasNotes: e.supported.some((s) => s.reason),
-        picks: e.supported.map((s) => ({ ...s, amountDisplay: money(s.amount) })),
-        posts: postsForEvent(e),
-        // A year's total on the chart counts its special events too, so a sale's
-        // page says so rather than seeming to disagree with it.
-        alsoThatYear: sale
-          ? specialEvents
-              .filter((o) => o.year === e.year)
-              .map((o) => ({ path: eventPath(o), name: o.name, raisedDisplay: fmt(o.raised) }))
-          : [],
-        title: `${label} \u2014 Things 4 Good`,
-        description: e.supported.length
-          ? `${label} raised $${fmt(e.raised)} for ${listNames(e.supported.map((s) => s.name))}. Who picked each one, and why.`
-          : `${label} raised $${fmt(e.raised)}. Where it goes is still to be chosen.`,
-        card: { kicker: label, name: headline, summary: takeaway, photo: "impact" },
-      };
-    });
+  const statsOf = (year) => saleStats.years.find((s) => s.year === year);
+  const finishedEventPages = perYear.map((row) => {
+    const y = years.find((x) => x.year === row.year);
+    const label = `${row.year} results`;
+    const headline = `We raised $${row.raisedDisplay}.`;
+    const stats = statsOf(row.year) || {};
+    const scents = [...(stats.scents || [])].filter((s) => s.sold > 0).sort((a, b) => b.sold - a.sold);
+    const maxScent = Math.max(1, ...scents.map((s) => s.sold));
+    const sizes = stats.orderDistribution || [];
+    const maxSize = Math.max(1, ...sizes.map((d) => d.transactions));
+    const pays = [...(stats.paymentMethods || [])].filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
+    const payTotal = pays.reduce((s, p) => s + p.count, 0);
+    return {
+      path: String(row.year),
+      navLabel: String(row.year),
+      kind: "year",
+      year: row.year,
+      upcoming: false,
+      label,
+      headline,
+      takeaway: row.takeaway,
+      raisedDisplay: row.raisedDisplay,
+      growthDisplay: row.growthPct === null ? "" : row.growthDisplay,
+      candles: row.candles,
+      orders: row.orders,
+      channels: row.channels,
+      // One channel means the whole year was the sale: no breakdown to show.
+      hasChannels: row.channels.length > 1,
+      hasNotes: y.supported.some((s) => s.reason),
+      picks: y.supported.map((s) => {
+        const from = eventPickOf(row.year, s.slug);
+        return { ...s, amountDisplay: money(s.amount), fromEvent: from ? from.name : "" };
+      }),
+      scents: scents.map((s) => ({ ...s, barPct: Math.round((s.sold / maxScent) * 100) })),
+      scentsSold: scents.reduce((s, x) => s + x.sold, 0),
+      orderSizes: sizes.map((d) => ({ ...d, barPct: Math.round((d.transactions / maxSize) * 100) })),
+      payments: pays.map((p) => ({ ...p, sharePct: Math.round((p.count / payTotal) * 100) })),
+      statsNote: stats.note || "",
+      posts: row.posts,
+      title: `${label} \u2014 Things 4 Good`,
+      description: `In ${row.year} Things 4 Good raised $${row.raisedDisplay} for ${listNames(y.supported.map((s) => s.name))}. Where it was sold, who picked each cause, and the numbers.`,
+      card: { kicker: label, name: headline, summary: row.takeaway, photo: "impact" },
+    };
+  });
   const FAMILY = ["Jamie", "Tammy", "Mazie", "Tyler"];
   const upcomingEventPages =
-    causes.list.length && !candleSaleEvents.some((e) => e.year === causes.year)
+    causes.list.length && !years.some((y) => y.year === causes.year)
       ? [
           {
             path: String(causes.year),
             navLabel: String(causes.year),
-            kind: "candle-sale",
+            kind: "year",
             year: causes.year,
             upcoming: true,
             label: `The ${causes.year} candle sale`,
@@ -204,30 +244,34 @@ module.exports = (() => {
       : [];
   const eventPages = [...finishedEventPages, ...upcomingEventPages];
 
+  // ---- old addresses (src/moved.njk) ----
+  // A market or other special event used to have a page of its own. It is a channel of its year
+  // now, so its address sends people to the year.
+  const moved = [
+    ...specialEvents.map((e) => ({ from: e.slug, to: `/${e.year}/`, name: `${e.name}, ${e.year}` })),
+    { from: "preorder", to: "/order/", name: "Preorder & Pickup" },
+  ];
+
   // ---- curated blog archive ----
   // Blog posts stay manually curated in events.json so this site can highlight the
   // best context without trying to mirror the whole Things 4 Good category feed.
-  const allPosts = candleSaleEvents
-    .flatMap(postsForEvent)
+  const allPosts = perYear
+    .flatMap((y) => y.posts)
     .sort((a, b) => b.year - a.year || a.index - b.index);
   const featuredPosts = allPosts.filter((p) => p.featured).slice(0, 3);
   const journalPosts = featuredPosts.length ? featuredPosts : allPosts.slice(0, 3);
-  const annualStories = [...candleSaleEvents]
+  const annualStories = [...perYear]
     .reverse()
-    .map((e) => {
-      const row = perYear.find((y) => y.slug === e.slug);
-      return {
-        slug: e.slug,
-        year: e.year,
-        name: e.name,
-        raisedDisplay: row ? row.raisedDisplay : fmt(e.raised),
-        candles: e.candles,
-        participants: e.participants,
-        takeaway: e.takeaway || "",
-        posts: postsForEvent(e),
-      };
-    })
-    .filter((e) => e.posts.length);
+    .map((y) => ({
+      slug: y.slug,
+      year: y.year,
+      raisedDisplay: y.raisedDisplay,
+      candles: y.candles,
+      orders: y.orders,
+      takeaway: y.takeaway,
+      posts: y.posts,
+    }))
+    .filter((y) => y.posts.length);
 
   // ---- records ----
   const biggestYearRow = perYear.reduce((a, b) => (b.raised > a.raised ? b : a));
@@ -240,7 +284,7 @@ module.exports = (() => {
       year: biggestYearRow.year,
       raisedDisplay: "$" + biggestYearRow.raisedDisplay,
       candles: biggestYearRow.candles,
-      participants: biggestYearRow.participants,
+      orders: biggestYearRow.orders,
     },
     biggestLeap: {
       year: biggestLeapRow.year,
@@ -266,8 +310,8 @@ module.exports = (() => {
   };
 
   // ---- operational sale stats ----
-  // Nonprofit dollars remain canonical in events.json. These aggregate operating
-  // metrics are curated from the annual sales spreadsheets.
+  // saleStats.json counts every order of a year, wherever it was made, so its years agree with
+  // events.json. A year's scents (made, sold, left) are what was poured for the candle sale.
   const saleYears = saleStats.years;
   const maxSaleRaised = Math.max(...saleYears.map((y) => y.raised));
   const maxSaleCandles = Math.max(...saleYears.map((y) => y.candlesSold));
@@ -296,6 +340,8 @@ module.exports = (() => {
   const maxLatestScentSold = Math.max(...latestSale.scents.map((s) => s.sold));
   const topLatestScent = latestSale.scents.reduce((a, b) => (b.sold > a.sold ? b : a));
   const latestLeft = latestSale.candlesLeft || 0;
+  // What the sale's own pour sold: made minus left, so the three figures always agree.
+  const latestPourSold = (latestSale.candlesMade || 0) - latestLeft;
   const operations = {
     sourceNote: saleStats._note,
     years: saleYears.map((y) => ({
@@ -306,12 +352,14 @@ module.exports = (() => {
       raisedBarPct: Math.round((y.raised / maxSaleRaised) * 100),
       candleBarPct: Math.round((y.candlesSold / maxSaleCandles) * 100),
       transactionBarPct: Math.round((y.transactions / maxSaleTransactions) * 100),
+      channels: (perYear.find((row) => row.year === y.year) || { channels: [] }).channels,
     })),
     latest: {
       ...latestSale,
       raisedDisplay: fmt(latestSale.raised),
       venmoShareDisplay: pct((latestVenmoCount / latestPaymentTotal) * 100),
       paymentTotal: latestPaymentTotal,
+      pourSold: latestPourSold,
       maxOrderTransactions: latestMaxOrderTransactions,
       scents: latestSale.scents.map((s) => ({
         ...s,
@@ -370,10 +418,12 @@ module.exports = (() => {
   return {
     perYear,
     latestYear,
-    totalRaised,
-    totalRaisedDisplay: fmt(totalRaised),
-    eventsTotal,
-    eventsTotalDisplay: fmt(eventsTotal),
+    latest,
+    everyYearGrew: perYear.every((y) => y.growthPct === null || y.growthPct > 0),
+    channelLegend,
+    channelTotals,
+    totalOrders,
+    totalOrdersDisplay: fmt(totalOrders),
     grandTotal,
     grandTotalDisplay: fmt(grandTotal),
     totalCandles,
@@ -387,6 +437,7 @@ module.exports = (() => {
     nonprofits,
     eventList,
     eventPages,
+    moved,
     allPosts,
     journalPosts,
     annualStories,

@@ -30,8 +30,41 @@ card:
   </div>
 </section>
 
+<!-- ============================ CHANNELS ============================ -->
+<section class="section" id="channels">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t">Where the candles are sold.</h2>
+      <p class="lead">Every order is counted where it was made: at the candle sale, online (ahead of the sale or after it), or at a market. Pick a year for its details.</p>
+    </div>
+
+    <div class="impact-chart">
+      {% for y in metrics.perYear %}
+      <a class="bar{% if y.isLatest %} now{% endif %}" href="/{{ y.year }}/" data-tinylytics-event="chart.year" data-tinylytics-event-value="{{ y.year }}" aria-label="{{ y.year }}: ${{ y.raisedDisplay }} raised.{% for c in y.channels %} {{ c.name }} ${{ c.raisedDisplay }}{{ "," if not loop.last else "." }}{% endfor %}"><span class="val">${{ y.raisedDisplay }}</span><span class="col" style="height:{{ y.barHeightPct }}%">{% for c in y.channels | reverse %}<span class="seg seg--{{ c.key }}" style="flex:{{ c.raised }}" title="{{ c.name }}: ${{ c.raisedDisplay }}"></span>{% endfor %}</span><span class="yr">{{ y.year }}</span></a>
+      {% endfor %}
+    </div>
+    <div class="chart-legend">
+      {% for c in metrics.channelLegend %}<span class="lg"><i class="sw chan--{{ c.key }}"></i> {{ c.label }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="chan-card chan-scroll" style="margin-top:clamp(22px,3vw,32px)">
+      <table class="chan-table chan-table--years">
+        <thead><tr><th scope="col">Year</th>{% for c in metrics.channelLegend %}<th scope="col">{{ c.label }}</th>{% endfor %}<th scope="col">Raised</th><th scope="col">Change</th><th scope="col">Orders</th><th scope="col">Candles</th></tr></thead>
+        <tbody>
+          {% for y in metrics.perYear | reverse %}
+          <tr><th scope="row"><a href="/{{ y.year }}/">{{ y.year }}</a></th>{% for c in metrics.channelLegend %}{% set amt = "" %}{% for ch in y.channels %}{% if ch.key == c.key %}{% set amt = ch.raisedDisplay %}{% endif %}{% endfor %}<td>{% if amt %}${{ amt }}{% else %}&ndash;{% endif %}</td>{% endfor %}<td>${{ y.raisedDisplay }}</td><td>{{ y.growthDisplay }}</td><td>{{ y.orders }}</td><td>{{ y.candles }}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th scope="row">All years</th>{% for c in metrics.channelTotals %}<td>${{ c.raisedDisplay }}</td>{% endfor %}<td>${{ metrics.grandTotalDisplay }}</td><td></td><td>{{ metrics.totalOrdersDisplay }}</td><td>{{ metrics.totalCandlesDisplay }}</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="note-est">Online starts in 2026, the first year with an order form. Orders placed ahead of earlier sales are counted with the candle sale.</p>
+  </div>
+</section>
+
 <!-- ============================ DASHBOARD ============================ -->
-<section class="section" id="dashboard">
+<section class="section section--paper2" id="dashboard">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">The sale, by the numbers.</h2>
@@ -39,22 +72,22 @@ card:
     </div>
 
     <div class="ops-grid">
-      <div class="ops-card"><div class="k">{{ ops.totals.candlesSoldDisplay }}</div><div class="l">Candles sold</div><p>Across {{ ops.years | length }} annual sales.</p></div>
-      <div class="ops-card"><div class="k">{{ ops.totals.transactions }}</div><div class="l">Transactions</div><p>Across {{ ops.years | length }} weekends of orders, preorders, pickup, and the occasional extra.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.candlesSoldDisplay }}</div><div class="l">Candles sold</div><p>Across {{ ops.years | length }} years, at the sale, online and at markets.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.transactions }}</div><div class="l">Transactions</div><p>Every order since {{ (ops.years | first).year }}: sale weekends, preorders, online orders and markets.</p></div>
       <div class="ops-card"><div class="k">{{ ops.totals.avgCandlesPerTransaction }}</div><div class="l">Candles per transaction</div><p>Handy for figuring out how many vessels, how much wax and how much scent to order.</p></div>
       <div class="ops-card"><div class="k">{{ ops.totals.venmoShareDisplay }}</div><div class="l">All-time Venmo share</div><p>{{ ops.totals.venmoCount }} of {{ ops.totals.paymentCount }} recorded payments.</p></div>
       <div class="ops-card"><div class="k">{{ ops.latest.lidsSold }}</div><div class="l">Lids sold in {{ ops.latest.year }}</div><p>Our wood lids, new in 2025, mostly go with gift purchases.</p></div>
-      <div class="ops-card"><div class="k">{{ ops.totals.latestLeft }}</div><div class="l">Candles left after {{ ops.latest.year }}</div><p>{{ ops.latest.candlesSold }} sold from {{ ops.latest.candlesMade }} prepared.</p></div>
+      <div class="ops-card"><div class="k">{{ ops.totals.latestLeft }}</div><div class="l">Candles left after the {{ ops.latest.year }} sale</div><p>{{ ops.latest.pourSold }} sold from the {{ ops.latest.candlesMade }} poured for it.</p></div>
     </div>
   </div>
 </section>
 
 <!-- ============================ GROWTH ============================ -->
-<section class="section section--paper2" id="growth">
+<section class="section" id="growth">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">It has grown, just not evenly.</h2>
-      <p class="lead">Dollars raised went up every year through 2025, and 2026 came in a little under. Candles and transactions each tell a slightly different story.</p>
+      <p class="lead">{% if metrics.everyYearGrew %}Dollars raised have gone up every year, some years by a lot more than others.{% else %}Dollars raised have gone up most years.{% endif %} Candles and transactions each tell a slightly different story.</p>
     </div>
 
     <div class="year-grid">
@@ -69,6 +102,7 @@ card:
           <div><b>{{ y.candlesSold }}</b><span>candles</span></div>
           <div><b>{{ y.transactions }}</b><span>transactions</span></div>
         </div>
+        {% if y.channels.length > 1 %}<div class="chan-bar chan-bar--thin" role="img" aria-label="{% for c in y.channels %}{{ c.name }} {{ c.sharePct }}%{% if not loop.last %}, {% endif %}{% endfor %}">{% for c in y.channels %}<i class="chan--{{ c.key }}" style="flex:{{ c.raised }}" title="{{ c.name }}: ${{ c.raisedDisplay }}"></i>{% endfor %}</div>{% endif %}
         <p>{{ y.note }}</p>
       </a>
       {% endfor %}
@@ -79,7 +113,7 @@ card:
         <span class="k">Biggest dollar jump</span>
         {% set leap = metrics.records.biggestLeap %}
         <b>{{ leap.growthDisplay }}</b>
-        <p>{{ leap.year }} was up {{ leap.deltaDisplay }} on the year before.</p>
+        <p>{{ leap.year }} was up {{ leap.deltaDisplay | replace('+', '') }} on the year before.</p>
       </div>
       <div class="insight">
         <span class="k">1,000th candle</span>
@@ -91,7 +125,7 @@ card:
 </section>
 
 <!-- ============================ HOW PEOPLE BUY ============================ -->
-<section class="section" id="buying">
+<section class="section section--paper2" id="buying">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">People tend to buy in pairs.</h2>
@@ -137,7 +171,7 @@ card:
 </section>
 
 <!-- ============================ INVENTORY ============================ -->
-<section class="section section--paper2" id="inventory">
+<section class="section" id="inventory">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">Scents are the hardest thing to predict.</h2>
@@ -148,7 +182,7 @@ card:
       <div class="scent-board">
         <div class="chart-title">
           <h3>{{ ops.latest.year }} scent sell-through</h3>
-          <span>{{ ops.latest.candlesSold }} sold &middot; {{ ops.latest.candlesMade }} prepared</span>
+          <span>{{ ops.latest.pourSold }} sold &middot; {{ ops.latest.candlesMade }} poured for the sale</span>
         </div>
         <div class="scent-grid">
         {% for scent in ops.latest.scents %}
@@ -181,7 +215,7 @@ card:
 </section>
 
 <!-- ============================ CANDLE MATH ============================ -->
-<section class="section" id="math">
+<section class="section section--paper2" id="math">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">What {{ ops.totals.candlesSoldDisplay }} candles means in materials.</h2>
@@ -208,7 +242,7 @@ card:
 </section>
 
 <!-- ============================ JOURNAL ============================ -->
-<section class="section section--paper2" id="journal">
+<section class="section" id="journal">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">The charts have a backstory.</h2>
