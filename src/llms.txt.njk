@@ -2,6 +2,7 @@
 permalink: /llms.txt
 eleventyExcludeFromCollections: true
 ---
+{% from "kinds.njk" import kindLine -%}
 {#- The site for agents and LLMs (https://llmstxt.org). Plain text, so every
     value goes out with | safe; the numbers come from metrics.js like the
     pages' do. -#}
@@ -14,7 +15,7 @@ eleventyExcludeFromCollections: true
 ## Pages
 
 - [Home](https://things4good.xyz/): the fundraiser, how it works, the makers and the sale dates
-- [Candles](https://things4good.xyz/candles/): this year's scents, the XL size and the candle lid
+- [Candles](https://things4good.xyz/candles/): this year's scents, the kinds of candle they come in and the candle lid
 - [Impact](https://things4good.xyz/impact/): every non-profit supported, filterable by who picked it and by event
 {%- if causes.list.length %}
 - [The {{ causes.year }} sale](https://things4good.xyz/{{ causes.year }}/): this year's causes, who picked each one and why; each past sale has its own page too, listed under Sales
@@ -31,13 +32,16 @@ eleventyExcludeFromCollections: true
 
 ## The {{ site.saleYear }} candles
 
-Each scent is a ${{ site.pricePerCandle }} donation unless noted.
+Each scent is a ${{ site.pricePerCandle }} donation as a 12 oz candle unless noted.
 
 {% for scent in candles.scents -%}
 - {{ scent.name | safe }}{% if scent.makerNight %} (${{ site.makerNightDonation }}, with a Maker Night seat){% endif %}: {{ scent.description | safe }}
 {% endfor %}
 {%- if candles.secretScents %}- A couple of new scents are held back until the sale.
 {% endif -%}
+{%- for kind in candles.kinds -%}{% if kind.slug != "candle" -%}
+- {{ kind.name | safe }} (${{ kind.donation }}): {{ kindLine(kind, candles.scents) | safe }}
+{% endif %}{% endfor %}
 {%- for extra in candles.extras -%}
 - {{ extra.name | safe }} (${{ extra.donation }}): {{ extra.description | safe }}
 {% endfor %}

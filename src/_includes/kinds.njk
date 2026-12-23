@@ -1,0 +1,8 @@
+{#- What a kind of candle comes in, from candles.json: the scents, never a description of its own. Rekindled
+    from before each one's scent was written down has the label's words instead. -#}
+{% macro kindLine(kind, scents) %}
+{%- if kind.slug == "rekindled" %}{{ kind.oz }} oz in a reused jar. {% endif -%}
+{%- if kind.scents.length -%}
+{%- if kind.scents.length == (scents | selectattr("kinds") | length) %}Every scent{% else %}{% for name in kind.scents %}{% if not loop.first %}{% if loop.last %} and {% else %}, {% endif %}{% endif %}{{ name | safe }}{% endfor %}{% endif %}.
+{%- else %}{{ kind.description | safe }}{% endif -%}
+{% endmacro %}

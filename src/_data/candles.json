@@ -1,84 +1,116 @@
 {
-  "_note": "This year's lineup for /candles/, in the order of the scent markers at the sale. Each scent is site.pricePerCandle. art is the label drawing in src/images/scents/. secretScents: true shows an \"under wraps\" card for the new scents held back until the sale; set it false once they are revealed (and add them to scents). A scent with no art yet shows a New frame until its label is ready. makerNight: true prices a card at site.makerNightDonation and links it to Maker Night.",
+  "_note": "This year's lineup for /candles/, in the order of the scent markers at the sale. A candle is a scent and a kind: scents[].kinds names the kinds each scent came in, and kinds[] has each kind's size, donation and scents, with no description of its own. art is the label drawing in src/images/scents/. secretScents: true shows an \"under wraps\" card for the new scents held back until the sale; set it false once they are revealed (and add them to scents). A scent with no art yet shows a New frame until its label is ready. makerNight: true prices a card at site.makerNightDonation and links it to Maker Night.",
   "secretScents": false,
   "scents": [
     {
       "slug": "just-crackle",
       "name": "Just Crackle",
       "art": "/images/scents/just-crackle.png",
-      "description": "For when you’re wick-ed tired of scents and just want to burn it straight."
+      "description": "For when you’re wick-ed tired of scents and just want to burn it straight.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "charcoal-rose",
       "name": "Charcoal Rose",
       "art": "/images/scents/charcoal-rose.png",
-      "description": "Where beauty burns slow — petals kissed by smoke, grounded in sandalwood and secrets. A scent that smolders rather than blooms."
+      "description": "Where beauty burns slow — petals kissed by smoke, grounded in sandalwood and secrets. A scent that smolders rather than blooms.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "apple-of-my-eye",
       "name": "Apple Of My Eye",
       "art": "/images/scents/apple-of-my-eye.png",
-      "description": "An orchard stroll in candle form, with cinnamon as your tour guide and vanilla as the afterparty."
+      "description": "An orchard stroll in candle form, with cinnamon as your tour guide and vanilla as the afterparty.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "true-north",
       "name": "True North",
       "art": "/images/scents/true-north.png",
-      "description": "A scent that makes even Santa consider relocating his workshop to the Alps."
+      "description": "A scent that makes even Santa consider relocating his workshop to the Alps.",
+      "kinds": [
+        "candle",
+        "xl"
+      ]
     },
     {
       "slug": "oh-my-darling",
       "name": "Oh My Darling",
       "art": "/images/scents/oh-my-darling.png",
-      "description": "It’s like a fruit salad went on vacation and came back with a tan and a tropical accent."
+      "description": "It’s like a fruit salad went on vacation and came back with a tan and a tropical accent.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "t4g-labs",
       "name": "T4G Labs",
       "art": "/images/scents/t4g-labs.png",
-      "description": "A playground for our wilder ideas — unexpected blends, bold mistakes, and happy accidents, all poured just for fun."
+      "description": "A playground for our wilder ideas — unexpected blends, bold mistakes, and happy accidents, all poured just for fun.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "winter-wonderland",
       "name": "Winter Wonderland",
       "art": "/images/scents/winter-wonderland.png",
-      "description": "It’s like hugging a pine tree without the sap — pure holiday forest air, no axe required."
-    },
-    {
-      "slug": "rekindled",
-      "name": "Rekindled",
-      "art": "/images/scents/rekindled.png",
-      "description": "Because good things deserve a second spark — and you’re too classy to toss glass."
+      "description": "It’s like hugging a pine tree without the sap — pure holiday forest air, no axe required.",
+      "kinds": [
+        "candle",
+        "xl"
+      ]
     },
     {
       "slug": "pumpkin-pie",
       "name": "Pumpkin Pie",
       "art": "/images/scents/pumpkin-pie.png",
-      "description": "It’s Thanksgiving at your in-laws, but without the awkward questions — just the sweet and spicy aroma of pumpkin pie."
+      "description": "It’s Thanksgiving at your in-laws, but without the awkward questions — just the sweet and spicy aroma of pumpkin pie.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "tea-time",
       "name": "Tea Time",
       "art": "/images/scents/tea-time.png",
-      "description": "Spice up your life (and your living room) with a scent that’s less holiday tea party, more seasonal soirée."
+      "description": "Spice up your life (and your living room) with a scent that’s less holiday tea party, more seasonal soirée.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "old-fashioned",
       "name": "Old Fashioned",
       "art": "/images/scents/old-fashioned.png",
-      "description": "Smells like your favorite speakeasy decided to moonlight as a candlemaker — sweet, rich, and socially refined."
+      "description": "Smells like your favorite speakeasy decided to moonlight as a candlemaker — sweet, rich, and socially refined.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "sweet-tooth",
       "name": "Sweet Tooth",
       "art": "/images/scents/sweet-tooth.png",
-      "description": "All the candy, none of the cavities."
+      "description": "All the candy, none of the cavities.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "burnt-cinnamon",
       "name": "Burnt Cinnamon",
       "art": "/images/scents/burnt-cinnamon.png",
-      "description": "Cinnamon that stayed by the fire a little too long, and is better for it."
+      "description": "Cinnamon that stayed by the fire a little too long, and is better for it.",
+      "kinds": [
+        "candle"
+      ]
     },
     {
       "slug": "golden-ticket",
@@ -90,16 +122,51 @@
   ],
   "extras": [
     {
-      "slug": "xl",
-      "name": "XL candles",
-      "donation": 50,
-      "description": "Our 24 oz size, in limited supply. See what we have on the order form."
-    },
-    {
       "slug": "candle-lid",
       "name": "Candle Lid",
       "donation": 10,
       "description": "Enhance your candles with beautiful thick wood candle lids. Helps preserve fragrance for longer."
+    }
+  ],
+  "kinds": [
+    {
+      "slug": "candle",
+      "name": "12 oz",
+      "oz": 12,
+      "donation": 25,
+      "scents": [
+        "Just Crackle",
+        "Charcoal Rose",
+        "Apple Of My Eye",
+        "True North",
+        "Oh My Darling",
+        "T4G Labs",
+        "Winter Wonderland",
+        "Pumpkin Pie",
+        "Tea Time",
+        "Old Fashioned",
+        "Sweet Tooth",
+        "Burnt Cinnamon"
+      ]
+    },
+    {
+      "slug": "xl",
+      "name": "24 oz (XL)",
+      "oz": 24,
+      "donation": 50,
+      "scents": [
+        "True North",
+        "Winter Wonderland"
+      ]
+    },
+    {
+      "slug": "rekindled",
+      "name": "Rekindled",
+      "oz": 12,
+      "donation": 25,
+      "scents": [],
+      "art": "/images/scents/rekindled.png",
+      "description": "Because good things deserve a second spark — and you’re too classy to toss glass."
     }
   ]
 }
