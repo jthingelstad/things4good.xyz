@@ -7,7 +7,7 @@
       "year": 2021,
       "name": "2021 Candle Sale",
       "raised": 4757,
-      "atEvent": 4757,
+      "atEvent": 3453,
       "candles": 134,
       "participants": 85,
       "takeaway": "The first year. Friends and neighbors showed up, picked causes, and we figured we should do this again.",
@@ -68,7 +68,7 @@
       "year": 2022,
       "name": "2022 Candle Sale",
       "raised": 5217,
-      "atEvent": 5217,
+      "atEvent": 3964,
       "candles": 180,
       "participants": 84,
       "takeaway": "The second sale grew past the first, and we got better notes on what people loved, from scents to the little extras on the table.",
@@ -135,7 +135,7 @@
       "year": 2023,
       "name": "2023 Candle Sale",
       "raised": 5755,
-      "atEvent": 5755,
+      "atEvent": 3030,
       "candles": 226,
       "participants": 82,
       "takeaway": "More scents meant more to learn. This was the year we started treating the sale like a tiny retailer and using the data to plan.",
@@ -202,7 +202,7 @@
       "year": 2024,
       "name": "2024 Candle Sale",
       "raised": 7010,
-      "atEvent": 7010,
+      "atEvent": 4660,
       "candles": 264,
       "participants": 76,
       "takeaway": "We opened part of the sale to the public at the holiday boutique. That brought a big jump and a lot of new people to the candles.",
@@ -285,7 +285,7 @@
       "year": 2025,
       "name": "2025 Candle Sale",
       "raised": 9048,
-      "atEvent": 9048,
+      "atEvent": 5613,
       "candles": 321,
       "participants": 73,
       "takeaway": "Our biggest year yet, and the closest split between causes we’ve had.",
@@ -452,9 +452,16 @@
           "name": "Candle sale",
           "kind": "candle-sale",
           "slug": "candle-sale-2021",
-          "raised": 4757,
-          "orders": 51,
-          "candles": 134
+          "raised": 3453,
+          "orders": 35,
+          "candles": 96
+        },
+        {
+          "name": "Online",
+          "kind": "online",
+          "raised": 1304,
+          "orders": 16,
+          "candles": 38
         }
       ],
       "supported": [
@@ -510,9 +517,16 @@
           "name": "Candle sale",
           "kind": "candle-sale",
           "slug": "candle-sale-2022",
-          "raised": 5217,
-          "orders": 52,
-          "candles": 180
+          "raised": 3964,
+          "orders": 39,
+          "candles": 139
+        },
+        {
+          "name": "Online",
+          "kind": "online",
+          "raised": 1253,
+          "orders": 13,
+          "candles": 41
         }
       ],
       "supported": [
@@ -568,9 +582,16 @@
           "name": "Candle sale",
           "kind": "candle-sale",
           "slug": "candle-sale-2023",
-          "raised": 5755,
-          "orders": 53,
-          "candles": 226
+          "raised": 3030,
+          "orders": 32,
+          "candles": 120
+        },
+        {
+          "name": "Online",
+          "kind": "online",
+          "raised": 2725,
+          "orders": 21,
+          "candles": 106
         }
       ],
       "supported": [
@@ -626,9 +647,16 @@
           "name": "Candle sale",
           "kind": "candle-sale",
           "slug": "candle-sale-2024",
-          "raised": 7010,
-          "orders": 78,
-          "candles": 264
+          "raised": 4660,
+          "orders": 65,
+          "candles": 174
+        },
+        {
+          "name": "Online",
+          "kind": "online",
+          "raised": 2350,
+          "orders": 13,
+          "candles": 90
         }
       ],
       "supported": [
@@ -694,9 +722,16 @@
           "name": "Candle sale",
           "kind": "candle-sale",
           "slug": "candle-sale-2025",
-          "raised": 9048,
-          "orders": 75,
-          "candles": 321
+          "raised": 5613,
+          "orders": 53,
+          "candles": 204
+        },
+        {
+          "name": "Online",
+          "kind": "online",
+          "raised": 3435,
+          "orders": 22,
+          "candles": 117
         },
         {
           "name": "Holiday Market",
