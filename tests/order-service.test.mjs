@@ -9,6 +9,7 @@ import {
   formatMobile,
   gristStore,
   LIMITS,
+  network,
   toSeats,
   toStock,
   turnstileVerifier
@@ -517,6 +518,21 @@ test('a base64 body from the function URL is read', async () => {
   event.body = Buffer.from(event.body).toString('base64');
   event.isBase64Encoded = true;
   assert.equal((await service.handle(event)).statusCode, 200);
+});
+
+test('an IPv6 home counts as one address, however each is written', async () => {
+  assert.equal(network('192.0.2.7'), '192.0.2.7');
+  assert.equal(network('unknown'), 'unknown');
+  for (const ip of ['2001:db8:5::1', '2001:DB8:0005:0:a:b:c:d', '2001:db8:5:0:ffff::9']) assert.equal(network(ip), '2001:db8:5:0::/64');
+  assert.notEqual(network('2001:db8:5:1::1'), network('2001:db8:5::1'));
+
+  const { service, joins } = setup();
+  const items = [{ product: 16, quantity: 1 }];
+  const from = (n, ip) => service.handle(post(order({ requestId: uuid(n), items }), { ip }));
+  for (let n = 1; n <= LIMITS.ordersPerIpPerHour; n++) assert.equal((await from(n, `2001:db8:5::${n}:443`)).statusCode, 200);
+  assert.equal((await from(50, '2001:db8:5:0:a:b:c:d:443')).statusCode, 429);
+  assert.equal((await from(51, '2001:db8:5:1::1:443')).statusCode, 200, 'the network next door');
+  assert.equal(joins[0].ip, '2001:db8:5::1', "Buttondown's firewall still gets the address itself");
 });
 
 test('rate limits: orders per address, tries per address, and orders overall, each over an hour', async () => {
