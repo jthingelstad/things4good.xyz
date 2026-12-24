@@ -33,7 +33,9 @@ function handler(event) {
   var target = bare ? uri + '/' : uri;
   if (host.indexOf('www.') === 0) return moved(apex + target + search(request.querystring));
   if (files[uri]) return request;
-  if (bare) return moved(target + search(request.querystring));
+  // A relative Location that starts with two slashes (or a slash and a backslash) names another host
+  // to a browser, so the slash form of "//example.com/x" is sent as one leading slash.
+  if (bare) return moved(target.replace(/^[\\/\\\\]+/, '/') + search(request.querystring));
   if (uri.endsWith('/')) request.uri = uri + 'index.html';
   return request;
 }
