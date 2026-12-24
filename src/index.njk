@@ -119,7 +119,7 @@ card:
             <div class="mo">November 2026</div>
           </div>
         </div>
-        <p class="when-note">Pick up preorders anytime during the sale. Hours and the address come by email: join the Candle Fundraiser list, or <a href="mailto:{{ site.email }}" style="color:var(--marigold);font-weight:700;text-decoration:none">email Jamie</a>.</p>
+        <p class="when-note">Pick up preorders anytime during the sale. Hours and the address come by email: join the Candle Fundraiser list, or <a href="mailto:{{ site.email }}" style="color:var(--marigold);font-weight:700;text-decoration:underline;text-underline-offset:3px">email Jamie</a>.</p>
         <a class="btn btn--primary" style="margin-top:20px" href="{{ site.updatesUrl }}" data-tinylytics-event="updates.click" data-tinylytics-event-value="home-when" target="_blank" rel="noopener">Get updates <span class="arr">&rarr;</span></a>
         {% endif %}
       </div>
@@ -132,7 +132,7 @@ card:
         <div class="info-row">
           <div class="k">Payment</div>
           <div class="v">
-            Whatever&rsquo;s easiest for you. <a href="/pay/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">How to pay &rarr;</a>
+            Whatever&rsquo;s easiest for you. <a href="/pay/" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">How to pay &rarr;</a>
             <div class="pay">
               <span>Venmo</span><span>Cash App</span><span>Apple Pay</span><span>Zelle</span><span>Cash</span><span>Check</span>
             </div>
@@ -140,11 +140,11 @@ card:
         </div>
         <div class="info-row">
           <div class="k">{{ "Order online" if orders.after else "Preorders" }}</div>
-          <div class="v">{% if orders.preorder %}Buying for gifts, or want your scents set aside? <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-next" style="color:var(--marigold-d);font-weight:600;text-decoration:none">Order online</a> through {{ orders.closesDay }} and we&rsquo;ll have them ready to pick up anytime during the sale.{% elif orders.after %}The sale is over, and the candles we have left are <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-next" style="color:var(--marigold-d);font-weight:600;text-decoration:none">online</a> through {{ orders.closesDay }}.{% else %}Online orders open about a week before the sale, and subscribers hear first. <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-next" style="color:var(--marigold-d);font-weight:600;text-decoration:none">See how ordering works</a>.{% endif %}</div>
+          <div class="v">{% if orders.preorder %}Buying for gifts, or want your scents set aside? <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-next" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">Order online</a> through {{ orders.closesDay }} and we&rsquo;ll have them ready to pick up anytime during the sale.{% elif orders.after %}The sale is over, and the candles we have left are <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-next" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">online</a> through {{ orders.closesDay }}.{% else %}Online orders open about a week before the sale, and subscribers hear first. <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="home-next" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">See how ordering works</a>.{% endif %}</div>
         </div>
         <div class="info-row">
           <div class="k">Scents</div>
-          <div class="v">{{ candles.scents | length }} this year, from {{ candles.scents[0].name }} to {{ (candles.scents | last).name }}{% if candles.secretScents %}, and a couple of new ones we&rsquo;re saving for the sale{% endif %}. <a href="/candles/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">See the lineup</a>.</div>
+          <div class="v">{{ candles.scents | length }} this year, from {{ candles.scents[0].name }} to {{ (candles.scents | last).name }}{% if candles.secretScents %}, and a couple of new ones we&rsquo;re saving for the sale{% endif %}. <a href="/candles/" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">See the lineup</a>.</div>
         </div>
       </div>
     </div>

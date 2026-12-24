@@ -41,7 +41,7 @@ card:
   <div class="wrap">
     <a class="back-link" href="/">&larr; Things 4 Good</a>
     {% set h1 = 'style="font-family:var(--label);font-weight:400;font-size:clamp(2.4rem,5.4vw,4rem);line-height:1.02;max-width:18ch"' %}
-    {% set causesLink %}<a href="/{{ causes.year }}/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">this year&rsquo;s four causes</a>{% endset %}
+    {% set causesLink %}<a href="/{{ causes.year }}/" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">this year&rsquo;s four causes</a>{% endset %}
     {% set shown = ("paused-sale" if orders.saleOn else "paused-count") if orders.paused else orders.window %}
     <div data-window="preorder"{% if shown != "preorder" %} hidden{% endif %}>
       <p class="eyebrow">Order ahead</p>
