@@ -200,7 +200,7 @@ card:
 <section class="section" id="story">
   <div class="wrap split">
     <div class="story-art">
-      <img class="ph" src="/images/making-candles.jpg" alt="Freshly poured candles curing with their wooden wicks, beside a pile of wicks and a kitchen scale" style="object-fit:cover" />
+      <img class="ph" src="/images/making-candles.jpg" loading="lazy" decoding="async" alt="Freshly poured candles curing with their wooden wicks, beside a pile of wicks and a kitchen scale" style="object-fit:cover" />
     </div>
     <div class="story">
       <h2 class="t" style="margin-bottom:18px">It began with a&nbsp;<em class="it" style="font-style:italic">crackle</em>.</h2>
@@ -221,7 +221,7 @@ card:
     <div class="makers">
       {% for m in site.makers %}
       <div class="maker">
-        <div class="ph{% if m.alt %} alt{% endif %}" role="img" aria-label="{% if m.photo %}{{ m.name }}{% else %}Portrait placeholder: {{ m.name }}{% endif %}">{% if m.photo %}<img class="ph-photo" src="{{ m.photo }}" alt="{{ m.name }}">{% else %}<span class="ph-label">{{ m.name }}</span>{% endif %}</div>
+        <div class="ph{% if m.alt %} alt{% endif %}" role="img" aria-label="{% if m.photo %}{{ m.name }}{% else %}Portrait placeholder: {{ m.name }}{% endif %}">{% if m.photo %}<img class="ph-photo" src="{{ m.photo }}" loading="lazy" decoding="async" alt="{{ m.name }}">{% else %}<span class="ph-label">{{ m.name }}</span>{% endif %}</div>
         <h3>{{ m.name }}</h3>
         <div class="role">{{ m.role }}</div>
         <a class="site" href="{{ m.url }}" target="_blank" rel="noopener">{{ m.site }} <span aria-hidden="true">&#8599;</span></a>
@@ -243,7 +243,7 @@ card:
     <div class="charities charities--four">
       {% for who in ["Jamie", "Tammy", "Mazie", "Tyler"] %}{% set c = causes.list | pickFor(who) %}{% if c %}
       <a class="charity" href="{{ c.url }}" target="_blank" rel="noopener" data-tinylytics-event="nonprofit.visit" data-tinylytics-event-value="{{ c.slug }}">
-        <div class="ctop">{% if c.logo %}<span class="glyph haslogo"><img src="/images/logos/{{ c.logo }}" alt="" /></span>{% else %}<span class="glyph">{{ c.who | first }}</span>{% endif %}<span class="yr">{{ c.who }}&rsquo;s pick</span></div>
+        <div class="ctop">{% if c.logo %}<span class="glyph haslogo"><img src="/images/logos/{{ c.logo }}" loading="lazy" decoding="async" alt="" /></span>{% else %}<span class="glyph">{{ c.who | first }}</span>{% endif %}<span class="yr">{{ c.who }}&rsquo;s pick</span></div>
         <h3>{{ c.name }}</h3>
         <p>{{ c.blurb }}</p>
         <span class="go">Visit <span class="arr">&rarr;</span></span>
@@ -258,7 +258,7 @@ card:
     {% if causes.list.length %}<p class="impact-link pick-more"><a href="/{{ causes.year }}/">Read why we each picked them &rarr;</a></p>{% endif %}
 
     <div class="logo-wall">
-      {% for o in metrics.nonprofits %}<span class="lw"><img src="/images/logos/{{ o.logo }}" alt="{{ o.name }}" /></span>{% endfor %}
+      {% for o in metrics.nonprofits %}<span class="lw"><img src="/images/logos/{{ o.logo }}" loading="lazy" decoding="async" alt="{{ o.name }}" /></span>{% endfor %}
     </div>
 
     <div class="good-summary">
