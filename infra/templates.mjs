@@ -36,7 +36,28 @@ const template = (Description, Resources, Outputs, extra = {}) => ({
   Outputs
 });
 const output = (Value) => ({ Value });
+// What a page may load, and from where. The pages keep their scripts and styles inline, so this does not
+// stop an injected inline script; it does stop one loaded from elsewhere, a changed <base>, a plugin, a form
+// posting to another site, and data sent to a host that isn't named here. The outside hosts are Turnstile
+// (script, frame, its own calls), Tinylytics (script and its hits) and Google Fonts. A new embed needs its
+// host added here first: `node scripts/csp-check.mjs` loads the live pages under a policy and lists what
+// it would block.
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://tinylytics.app",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: https:",
+  "connect-src 'self' https://tinylytics.app https://challenges.cloudflare.com",
+  'frame-src https://challenges.cloudflare.com',
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ');
+
 const SECURITY_HEADERS = {
+  ContentSecurityPolicy: { ContentSecurityPolicy: CONTENT_SECURITY_POLICY, Override: true },
   ContentTypeOptions: { Override: true },
   FrameOptions: { FrameOption: 'SAMEORIGIN', Override: true },
   ReferrerPolicy: { ReferrerPolicy: 'strict-origin-when-cross-origin', Override: true },
