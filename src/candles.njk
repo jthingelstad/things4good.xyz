@@ -34,7 +34,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
             <div>
             {% if scent.kinds %}{% for kind in candles.kinds %}{% if kind.slug in scent.kinds %}<span>{{ kind.name }} &middot; ${{ kind.donation or site.pricePerCandle }} donation</span>
             {% endif %}{% endfor %}{% else %}<span>${{ site.makerNightDonation if scent.makerNight else site.pricePerCandle }} donation</span>{% endif %}
-            {% if scent.makerNight and site.makerNight %}<span><a href="/maker-night/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">About Maker Night &rarr;</a></span>{% endif %}
+            {% if scent.makerNight and site.makerNight %}<span><a href="/maker-night/" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">About Maker Night &rarr;</a></span>{% endif %}
             </div>
           </div>
         </div>
@@ -76,7 +76,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
       {% endfor %}
       <div class="info-row">
         <div class="k">Candle care</div>
-        <div class="v">Wooden wicks like a short trim and a full first melt. <a href="/care/" style="color:var(--marigold-d);font-weight:600;text-decoration:none">How to burn yours well</a>.</div>
+        <div class="v">Wooden wicks like a short trim and a full first melt. <a href="/care/" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">How to burn yours well</a>.</div>
       </div>
     </div>
   </div>

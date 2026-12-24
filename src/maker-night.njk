@@ -128,7 +128,7 @@ description: An evening for six. Buy one of six Golden Ticket candles at the fal
         {% if seatsLeft > 0 %}
         <div class="info-row">
           <div class="k">{% if orders.saleOver %}Get one{% else %}Can&rsquo;t make the sale?{% endif %}</div>
-          <div class="v">{% if orders.open and orders.goldenTicket %}Order one online: the Golden Ticket is on our <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="maker-night-details" style="color:var(--marigold-d);font-weight:600;text-decoration:none">order form</a>, two to an order.{% else %}{% if not orders.saleOver %}Preorder one. {% endif %}Email <a href="mailto:{{ site.email }}" style="color:var(--marigold-d);font-weight:600;text-decoration:none">{{ site.email }}</a> and we&rsquo;ll set a Golden Ticket candle aside for you.{% endif %}</div>
+          <div class="v">{% if orders.open and orders.goldenTicket %}Order one online: the Golden Ticket is on our <a href="/order/" data-tinylytics-event="order.link" data-tinylytics-event-value="maker-night-details" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">order form</a>, two to an order.{% else %}{% if not orders.saleOver %}Preorder one. {% endif %}Email <a href="mailto:{{ site.email }}" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">{{ site.email }}</a> and we&rsquo;ll set a Golden Ticket candle aside for you.{% endif %}</div>
         </div>
         {% endif %}
       </div>
