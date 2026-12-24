@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { viewerRequestCode } from "../infra/viewer-request.mjs";
-import { certificate, site, delivery, orders } from "../infra/templates.mjs";
+import { certificate, site, delivery, orders, CONTENT_SECURITY_POLICY } from "../infra/templates.mjs";
 import { cacheControlFor, contentTypeFor } from "../scripts/publish-plan.mjs";
 
 const handler = new Function(viewerRequestCode + "\nreturn handler;")();
@@ -46,6 +46,18 @@ test("a bare path never redirects to another host", () => {
   assert.equal(request("///example/x").headers.location.value, "/example/x/");
   assert.equal(request("/\\example.com/x", { querystring: { a: { value: "1" } } }).headers.location.value, "/example.com/x/?a=1");
   assert.equal(request("//example.com/x", { host: "www.things4good.xyz" }).headers.location.value, "https://things4good.xyz//example.com/x/");
+});
+
+test("pages and the order service carry the content security policy, naming only the hosts the pages use", () => {
+  const policies = Object.values(site.Resources).filter((r) => r.Type === "AWS::CloudFront::ResponseHeadersPolicy");
+  assert.equal(policies.length, 2);
+  for (const policy of policies) {
+    const { ContentSecurityPolicy } = policy.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig;
+    assert.deepEqual(ContentSecurityPolicy, { ContentSecurityPolicy: CONTENT_SECURITY_POLICY, Override: true });
+  }
+  const hosts = [...new Set(CONTENT_SECURITY_POLICY.match(/https:\/\/[a-z.]+/g))].sort();
+  assert.deepEqual(hosts, ["https://challenges.cloudflare.com", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://tinylytics.app"]);
+  for (const part of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"]) assert.ok(CONTENT_SECURITY_POLICY.includes(part), part);
 });
 
 test("every kind of file the build writes has its own type", () => {
