@@ -125,7 +125,7 @@
       "slug": "candle-lid",
       "name": "Candle Lid",
       "donation": 10,
-      "description": "Enhance your candles with beautiful thick wood candle lids. Helps preserve fragrance for longer."
+      "description": "A thick wood lid. It helps the scent last longer."
     }
   ],
   "kinds": [
@@ -165,7 +165,7 @@
       "donation": 25,
       "scents": [],
       "art": "/images/scents/rekindled.png",
-      "description": "Because good things deserve a second spark — and you’re too classy to toss glass."
+      "description": "We clean the jars you bring back and fill them again."
     }
   ]
 }
