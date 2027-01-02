@@ -6,7 +6,7 @@
       "slug": "just-crackle",
       "name": "Just Crackle",
       "art": "/images/scents/just-crackle.png",
-      "description": "For when you’re wick-ed tired of scents and just want to burn it straight.",
+      "description": "No scent, just the crackle of a wood wick. For when you’re wick-ed tired of scents.",
       "kinds": [
         "candle"
       ]
@@ -15,7 +15,7 @@
       "slug": "charcoal-rose",
       "name": "Charcoal Rose",
       "art": "/images/scents/charcoal-rose.png",
-      "description": "Where beauty burns slow — petals kissed by smoke, grounded in sandalwood and secrets. A scent that smolders rather than blooms.",
+      "description": "Rose, with smoke and sandalwood. It’s darker than you’d expect a rose to be.",
       "kinds": [
         "candle"
       ]
@@ -24,7 +24,7 @@
       "slug": "apple-of-my-eye",
       "name": "Apple Of My Eye",
       "art": "/images/scents/apple-of-my-eye.png",
-      "description": "An orchard stroll in candle form, with cinnamon as your tour guide and vanilla as the afterparty.",
+      "description": "Baked apples with cinnamon and a little vanilla. It smells like there’s a pie in the oven.",
       "kinds": [
         "candle"
       ]
@@ -33,7 +33,7 @@
       "slug": "true-north",
       "name": "True North",
       "art": "/images/scents/true-north.png",
-      "description": "A scent that makes even Santa consider relocating his workshop to the Alps.",
+      "description": "Balsam and cloudberry. It smells like the woods up north.",
       "kinds": [
         "candle",
         "xl"
@@ -43,7 +43,7 @@
       "slug": "oh-my-darling",
       "name": "Oh My Darling",
       "art": "/images/scents/oh-my-darling.png",
-      "description": "It’s like a fruit salad went on vacation and came back with a tan and a tropical accent.",
+      "description": "Sweet and full of citrus. It will brighten your day as soon as you light it.",
       "kinds": [
         "candle"
       ]
@@ -52,7 +52,7 @@
       "slug": "t4g-labs",
       "name": "T4G Labs",
       "art": "/images/scents/t4g-labs.png",
-      "description": "A playground for our wilder ideas — unexpected blends, bold mistakes, and happy accidents, all poured just for fun.",
+      "description": "Our experiments. We mix scents to see what happens, just for fun.",
       "kinds": [
         "candle"
       ]
@@ -61,7 +61,7 @@
       "slug": "winter-wonderland",
       "name": "Winter Wonderland",
       "art": "/images/scents/winter-wonderland.png",
-      "description": "It’s like hugging a pine tree without the sap — pure holiday forest air, no axe required.",
+      "description": "It smells like a fresh-cut Christmas tree, with no needles to sweep up.",
       "kinds": [
         "candle",
         "xl"
@@ -71,7 +71,7 @@
       "slug": "pumpkin-pie",
       "name": "Pumpkin Pie",
       "art": "/images/scents/pumpkin-pie.png",
-      "description": "It’s Thanksgiving at your in-laws, but without the awkward questions — just the sweet and spicy aroma of pumpkin pie.",
+      "description": "Pumpkin and warm spices. It smells like Thanksgiving.",
       "kinds": [
         "candle"
       ]
@@ -80,7 +80,7 @@
       "slug": "tea-time",
       "name": "Tea Time",
       "art": "/images/scents/tea-time.png",
-      "description": "Spice up your life (and your living room) with a scent that’s less holiday tea party, more seasonal soirée.",
+      "description": "Cardamom tea with a little grapefruit. Good for a cold afternoon.",
       "kinds": [
         "candle"
       ]
@@ -89,7 +89,7 @@
       "slug": "old-fashioned",
       "name": "Old Fashioned",
       "art": "/images/scents/old-fashioned.png",
-      "description": "Smells like your favorite speakeasy decided to moonlight as a candlemaker — sweet, rich, and socially refined.",
+      "description": "Bourbon and honey, sweet and warm like the cocktail it’s named for.",
       "kinds": [
         "candle"
       ]
@@ -107,7 +107,7 @@
       "slug": "burnt-cinnamon",
       "name": "Burnt Cinnamon",
       "art": "/images/scents/burnt-cinnamon.png",
-      "description": "Cinnamon that stayed by the fire a little too long, and is better for it.",
+      "description": "Cinnamon, toasted a little too long. We like it better that way.",
       "kinds": [
         "candle"
       ]

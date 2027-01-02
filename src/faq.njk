@@ -1,6 +1,6 @@
 ---
 title: FAQ — Things 4 Good
-description: Common questions about the Things 4 Good candle fundraiser — how it works, what it costs, where the money goes, preorders, and the 2026 sale.
+description: "Common questions about the Things 4 Good candle fundraiser: what candles cost, where the money goes, how preorders work and when the next sale is."
 card:
   kicker: "Good questions"
   name: "The details, answered."
@@ -64,7 +64,7 @@ card:
       </details>
       <details class="qa">
         <summary data-tinylytics-event-value="growth">How has the fundraiser grown? <span class="ic" aria-hidden="true"></span></summary>
-        <div class="ans">{% set leap = metrics.records.biggestLeap %}{% set best = metrics.records.biggestYear %}{% set sales = metrics.perYear %}A lot! We started at ${{ (sales | first).raisedDisplay }} in {{ (sales | first).year }}, and {{ (sales | last).year }} raised ${{ (sales | last).raisedDisplay }}{% if best.year == (sales | last).year %}, our biggest year so far{% endif %}. The biggest jump was {{ leap.year }}, up {{ leap.growthDisplay | replace('+', '') }} on the year before. Thank you! The story of all {{ metrics.yearCount }} years, candle counts and all, is on the <a href="/stats/" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">Numbers page</a>. After every sale Jamie posts the results and the math on the <a href="{{ site.blogUrl }}" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">blog</a>.</div>
+        <div class="ans">{% set leap = metrics.records.biggestLeap %}{% set best = metrics.records.biggestYear %}{% set sales = metrics.perYear %}A lot! We started at ${{ (sales | first).raisedDisplay }} in {{ (sales | first).year }}, and {{ (sales | last).year }} raised ${{ (sales | last).raisedDisplay }}{% if best.year == (sales | last).year %}, our biggest year so far{% endif %}. The biggest jump was {{ leap.year }}, up {{ leap.growthDisplay | replace('+', '') }} on the year before. Thank you! You can see all {{ metrics.yearCount }} years on the <a href="/stats/" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">Numbers page</a>. After every sale Jamie posts the results and the math on the <a href="{{ site.blogUrl }}" target="_blank" rel="noopener" style="color:var(--marigold-d);font-weight:600;text-decoration:underline;text-underline-offset:3px">blog</a>.</div>
       </details>
     </div>
 

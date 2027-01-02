@@ -51,7 +51,7 @@ description: An evening for six. Buy one of six Golden Ticket candles at the fal
       <div class="step">
         <div class="num">1</div>
         <h3>Buy a Golden Ticket candle</h3>
-        <p>There are six, in a scent we made only for them, and each is a ${{ site.makerNightDonation }} donation. {% if not orders.saleOver %}They&rsquo;ll be at the fall sale, {{ site.saleDates | safe }}. You take yours home that day and it&rsquo;s your seat.{% elif seatsLeft <= 0 %}All six have found homes.{% elif online %}The ones left are on our order form. Your candle is your seat.{% else %}Email {{ site.email }} and we&rsquo;ll set one aside. Your candle is your seat.{% endif %}</p>
+        <p>There are six, in a scent we made only for them, and each is a ${{ site.makerNightDonation }} donation. {% if not orders.saleOver %}They&rsquo;ll be at the fall sale, {{ site.saleDates | safe }}. You take yours home that day and it&rsquo;s your seat.{% elif seatsLeft <= 0 %}All six have found homes.{% elif online %}The ones left are on our order form. Your candle gets you the seat.{% else %}Email {{ site.email }} and we&rsquo;ll set one aside. Your candle gets you the seat.{% endif %}</p>
       </div>
       <div class="step">
         <div class="num">2</div>
@@ -61,7 +61,7 @@ description: An evening for six. Buy one of six Golden Ticket candles at the fal
       <div class="step">
         <div class="num">3</div>
         <h3>Pour your four</h3>
-        <p>Pick any scents from our library, mix and match, and hand-pour four candles of your own with us guiding every step.</p>
+        <p>Pick any scents from our library, mix and match, and hand-pour four candles of your own. We&rsquo;ll help with every step.</p>
       </div>
     </div>
   </div>
@@ -79,7 +79,7 @@ description: An evening for six. Buy one of six Golden Ticket candles at the fal
         <img class="gift-label" src="/images/scents/golden-ticket.png" alt="Mazie’s hand-drawn Golden Ticket label" loading="lazy" decoding="async" />
         <div class="big">1</div>
         <h3>Golden Ticket candle</h3>
-        <p>Yours from the sale, in a scent made only for Maker Night. Only six exist.</p>
+        <p>Yours from the sale, in a scent made only for Maker Night. There are only six.</p>
       </div>
       <div class="gift alt">
         <div class="big">1</div>
@@ -115,7 +115,7 @@ description: An evening for six. Buy one of six Golden Ticket candles at the fal
         </div>
         <div class="info-row">
           <div class="k">Spots</div>
-          <div class="v"><b>Six only{% if seatsLeft == 0 %}, all taken{% elif seatsLeft < makerNightSeats.total %}, {{ seatsLeft }} left{% endif %}.</b> We keep the night small and hands-on, so everyone gets real time at the pouring station.</div>
+          <div class="v"><b>Six only{% if seatsLeft == 0 %}, all taken{% elif seatsLeft < makerNightSeats.total %}, {{ seatsLeft }} left{% endif %}.</b> We keep it small so everyone gets plenty of time to pour.</div>
         </div>
         <div class="info-row">
           <div class="k">Bring a friend</div>
