@@ -69,7 +69,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2 class="t">{{ "Who picked each one, and why." if ev.hasNotes else "Who picked each one." }}</h2>
-      {% if not ev.upcoming %}<p class="lead">Everything raised in {{ ev.year }} is shared among these. Each amount is our running tally.</p>{% endif %}
+      {% if not ev.upcoming %}<p class="lead">Everything raised in {{ ev.year }} is shared among these. The amounts come from our own records.</p>{% endif %}
     </div>
     <div class="picks{% if not ev.hasNotes %} picks--plain{% endif %}">
       {% for p in ev.picks %}{% if p.soon %}

@@ -1,6 +1,6 @@
 ---
 title: Impact — Things 4 Good
-description: Every non-profit Things 4 Good has supported since 2021 — who picked it, the year, and what we raised together. Filter and sort the full list.
+description: Every non-profit Things 4 Good has supported since 2021, who picked it and how much we raised for it.
 card:
   kicker: "Community impact"
   name: "Where the good has gone."
@@ -17,18 +17,18 @@ card:
     <a class="back-link" href="/">&larr; Things 4 Good</a>
     <p class="eyebrow">Community impact</p>
     <h1 style="font-family:var(--label);font-weight:400;font-size:clamp(2.4rem,5.4vw,4rem);line-height:1.02;max-width:16ch">Where the good has gone.</h1>
-    <p class="lead" style="margin-top:18px">Every year each of us picks a cause, and whoever buys a candle decides where the donation goes. Since 2021 that has sent <b style="color:var(--ink)">100% of every candle donation</b> to {{ metrics.orgCount }} organizations so far.</p>
+    <p class="lead" style="margin-top:18px">Every year each of us picks a cause, and whoever buys a candle decides where the donation goes. Since 2021 every dollar has gone to non-profits, {{ metrics.orgCount }} of them so far.</p>
 
     <div class="sumstrip">
       <div class="s acc"><b>${{ metrics.grandTotalDisplay }}</b><span>Raised since 2021</span></div>
       <div class="s acc2"><b>{{ metrics.orgCount }}</b><span>Organizations</span></div>
       <div class="s"><b>{{ metrics.yearCount }}</b><span>Years</span></div>
-      <div class="s"><b>~{{ metrics.totalCandlesDisplay }}</b><span>Candles sold</span></div>
+      <div class="s"><b>{{ metrics.totalCandlesDisplay }}</b><span>Candles sold</span></div>
     </div>
 
     <div class="impact-principle">
       <p><b>Four family picks.</b> One cause from each of us, every fall.</p>
-      <p><b>Your choice.</b> Support one, split across all four, or ask for a specific split.</p>
+      <p><b>Your choice.</b> Support one, split it evenly across all four, or tell us how to split it.</p>
       <p><b>Every dollar.</b> We pay for the materials, so the full candle donation goes to the non-profits.</p>
     </div>
   </div>
@@ -84,7 +84,7 @@ card:
     <div class="impact-grid" id="grid"></div>
     <div class="empty" id="empty" style="display:none">
       <b>No causes match that.</b>
-      Try clearing a filter or your search.
+      Try clearing a filter.
     </div>
 
   </div>

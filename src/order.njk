@@ -137,7 +137,7 @@ card:
         <p class="order-hint" id="order-check-hint" role="status"></p>
         <p class="order-error" id="order-error" role="alert" hidden></p>
         <button class="btn btn--primary order-submit" id="order-submit" type="submit" disabled>Place order</button>
-        <p class="order-fine">{% if orders.preorder %}We set your candles aside, and pour more if a scent runs short.{% else %}Your order holds these candles right away.{% endif %} Please send your donation soon after you order, because we may release an order that stays unpaid.</p>
+        <p class="order-fine">{% if orders.preorder %}We set your candles aside, and pour more if a scent runs short.{% else %}We&rsquo;ll hold these candles for you as soon as you order.{% endif %} Please send your donation soon after you order, because we may release an order that stays unpaid.</p>
         <p class="order-fine">We&rsquo;ll add you to our family&rsquo;s email list. Unsubscribe anytime.</p>
       </aside>
     </form>
@@ -154,7 +154,7 @@ card:
         <a class="btn btn--ghost" href="/pay/" data-tinylytics-event="pay.other" data-tinylytics-event-value="order-done">Other ways to pay <span class="arr">&rarr;</span></a>
       </div>
       <p id="order-done-next"></p>
-      <p>This page is your confirmation, so nothing is emailed automatically. Questions? Email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+      <p>This page is your confirmation. We don&rsquo;t send one by email. Questions? Email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
     </div>
   </div>
 </section>
@@ -586,7 +586,7 @@ card:
       form.hidden = false;
       renewCheck();
       refresh();
-      sayError(`Something went wrong on our end. Press Place order again: it won’t double up. Or email ${EMAIL}.`);
+      sayError(`Something went wrong on our end. Press Place order again. It won’t order twice. Or email ${EMAIL}.`);
     });
   });
 
@@ -651,7 +651,7 @@ card:
     }
     if (data.error === "invalid") return sayError(`We couldn’t take that order. Please email ${EMAIL}.`);
     if (data.error === "slow-down") return sayError(`That’s a lot of orders in a short time. Try again in a while, or email ${EMAIL}.`);
-    sayError(`Something went wrong on our end. Press Place order again: it won’t double up. Or email ${EMAIL}.`);
+    sayError(`Something went wrong on our end. Press Place order again. It won’t order twice. Or email ${EMAIL}.`);
   }
 
   if (BUILT === "preorder" || BUILT === "after") {

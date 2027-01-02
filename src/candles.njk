@@ -14,7 +14,7 @@ description: This year’s Things 4 Good scents, from Just Crackle to Golden Tic
     <p class="eyebrow">The {{ site.saleYear }} lineup</p>
     <h1 style="font-family:var(--label);font-weight:400;font-size:clamp(2.4rem,5.4vw,4rem);line-height:1.02;max-width:18ch">Pick your scents.</h1>
     {% set maker = candles.scents | selectattr("makerNight") | first %}
-    <p class="lead" style="margin-top:18px">We have {{ candles.scents | length }} scents this year{% if candles.secretScents %}, plus a couple we&rsquo;re saving for the sale{% endif %}. Each one is 100% virgin soy wax, hand-poured with a wooden wick and wearing a label Mazie drew. Every 12&nbsp;oz candle is a <b style="color:var(--ink)">${{ site.pricePerCandle }} donation</b>{% if maker %} (the {{ maker.name }} is ${{ site.makerNightDonation }}){% endif %} and all of it goes to the non-profits.</p>
+    <p class="lead" style="margin-top:18px">We have {{ candles.scents | length }} scents this year{% if candles.secretScents %}, plus a couple we&rsquo;re saving for the sale{% endif %}. Each one is 100% virgin soy wax, hand-poured with a wooden wick and a label Mazie drew. Every 12&nbsp;oz candle is a <b style="color:var(--ink)">${{ site.pricePerCandle }} donation</b>{% if maker %} (the {{ maker.name }} is ${{ site.makerNightDonation }}){% endif %} and all of it goes to the non-profits.</p>
   </div>
 </section>
 

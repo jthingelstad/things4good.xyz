@@ -182,7 +182,7 @@ const MSG = {
   nextPreorder: 'Pick them up anytime during the sale. Jamie will email you the details.',
   nextSps: 'Jamie will get them to you at work.',
   nextAfter: 'Jamie will email you the pickup details.',
-  wrong: `Something went wrong on our end. Press Place order again: it won’t double up. Or email ${EMAIL}.`,
+  wrong: `Something went wrong on our end. Press Place order again. It won’t order twice. Or email ${EMAIL}.`,
 };
 
 // ---- scenarios ---------------------------------------------------------------------------------

@@ -69,19 +69,19 @@
       "raised": 5217,
       "atEvent": 3964,
       "candles": 180,
-      "takeaway": "The second sale grew past the first, and we got better notes on what people loved, from scents to the little extras on the table.",
+      "takeaway": "The second sale raised more than the first, and we took better notes on what people liked.",
       "posts": [
         {
           "type": "Results",
           "title": "Things 4 Good Fall Fundraiser Distributed",
           "url": "https://www.thingelstad.com/2022/11/27/things-good-fall.html",
-          "description": "The donation recap for the second sale, including the four causes supported and how the proceeds were distributed."
+          "description": "Where the money from the second sale went."
         },
         {
           "type": "Notes",
           "title": "Things 4 Good Fall Fundraiser Notes",
           "url": "https://www.thingelstad.com/2022/11/27/101105.html",
-          "description": "A behind-the-scenes look at what sold, which scents moved fastest, and what we learned for the next year."
+          "description": "What sold, which scents went fastest and what we learned for the next year."
         }
       ],
       "supported": [
@@ -135,19 +135,19 @@
       "raised": 5755,
       "atEvent": 3030,
       "candles": 226,
-      "takeaway": "More scents meant more to learn. This was the year we started treating the sale like a tiny retailer and using the data to plan.",
+      "takeaway": "We went from six scents to eight, and started using the numbers to plan the next sale.",
       "posts": [
         {
           "type": "Results",
           "title": "Things 4 Good 2023 Fall Fundraiser Results",
           "url": "https://www.thingelstad.com/2023/11/12/things-good-fall.html",
-          "description": "The 2023 results post with the amount raised, the four supported organizations, and the family notes behind each choice."
+          "description": "How much we raised in 2023, and why each of us picked our cause."
         },
         {
           "type": "Insights",
           "title": "Things 4 Good 2023 Fall Fundraiser Insights",
           "url": "https://www.thingelstad.com/2023/11/26/things-good-fall.html",
-          "description": "A deeper look at transaction counts, scent inventory, payment methods, and what the data suggested for the next sale."
+          "description": "How many orders we had, which scents sold, how people paid and what that told us about the next sale."
         }
       ],
       "supported": [
@@ -201,25 +201,25 @@
       "raised": 5275,
       "atEvent": 2925,
       "candles": 197,
-      "takeaway": "We opened part of the sale to the public at the holiday boutique. That brought a big jump and a lot of new people to the candles.",
+      "takeaway": "We opened part of the sale to the public at the holiday boutique. Sales jumped, and a lot of new people found our candles.",
       "posts": [
         {
           "type": "Results",
           "title": "Things 4 Good 2024 Fall Fundraiser Results",
           "url": "https://www.thingelstad.com/2024/11/10/things-good-fall.html",
-          "description": "The 2024 results post, including the first public market year and the organizations supported by the sale."
+          "description": "How much we raised in 2024, our first year at a public market, and the causes it went to."
         },
         {
           "type": "Insights",
           "title": "Things 4 Good 2024 Fall Fundraiser Insights",
           "url": "https://www.thingelstad.com/2024/11/10/213429.html",
-          "description": "Charts and notes on sales patterns, scent inventory, sellouts, and Venmo becoming the clear favorite payment method."
+          "description": "Charts of what sold, what sold out and how people paid. Venmo was the clear favorite."
         },
         {
           "type": "Impact",
           "title": "Things 4 Good Four Year Impact",
           "url": "https://www.thingelstad.com/2024/11/10/things-good-four.html",
-          "description": "A four-year impact recap with charts and a look at the growing community behind the fundraiser."
+          "description": "Charts of everything we raised in the first four years."
         }
       ],
       "supported": [
@@ -289,21 +289,21 @@
           "type": "Results",
           "title": "Things 4 Good 2025 Candle Fundraiser Results",
           "url": "https://www.thingelstad.com/2025/11/16/things-good-candle-fundraiser-results.html",
-          "description": "The 2025 results post with the final allocation, the four supported organizations, and the tightest distribution yet.",
+          "description": "How much the 2025 sale raised, the four causes it went to, and how close the split was.",
           "featured": true
         },
         {
           "type": "Insights",
           "title": "Things 4 Good 2025 Candle Fundraiser Insights",
           "url": "https://www.thingelstad.com/2025/11/16/things-good-candle-fundraiser-insights.html",
-          "description": "Inventory, transaction, product, and payment notes from the biggest sale yet, including XL candles and lids.",
+          "description": "What sold in 2025 and how people paid, with the first XL candles and lids.",
           "featured": true
         },
         {
           "type": "Impact",
           "title": "Things 4 Good Five Year Impact",
           "url": "https://www.thingelstad.com/2025/11/16/things-good-five-year-impact.html",
-          "description": "The five-year view of the fundraiser: charts, cumulative impact, and the community tradition taking shape.",
+          "description": "Charts of everything we raised in the first five years.",
           "featured": true
         }
       ],

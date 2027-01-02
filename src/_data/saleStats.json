@@ -141,7 +141,7 @@
           "transactions": 2
         }
       ],
-      "note": "Source tracking showed friends, TeamSPS, relatives, neighbors, and business connections all taking part."
+      "note": "Friends, TeamSPS, relatives, neighbors and business connections all took part."
     },
     {
       "year": 2023,
@@ -274,7 +274,7 @@
           "left": 0
         }
       ],
-      "note": "The first year with rolling scent inventory exported as a table."
+      "note": "The first year we tracked which scents people picked."
     },
     {
       "year": 2024,
@@ -415,7 +415,7 @@
           "left": -2
         }
       ],
-      "note": "The holiday boutique created the biggest transaction jump and several scents were effectively oversold."
+      "note": "The holiday boutique brought our biggest jump in orders, and we sold out."
     },
     {
       "year": 2025,
@@ -596,7 +596,7 @@
         }
       ],
       "lidsSold": 40,
-      "note": "The sale added XL candles, lids, Charcoal Rose, T4G Labs, and Rekindled."
+      "note": "We added XL candles, lids, Charcoal Rose, T4G Labs and Rekindled."
     },
     {
       "year": 2026,
@@ -794,7 +794,7 @@
     {
       "label": "1,000th candle",
       "year": 2025,
-      "detail": "The 196th candle of the 2025 sale was the 1,000th candle sold overall, in the 40th transaction of the event."
+      "detail": "We sold our 1,000th candle at the 2025 sale. It was the 196th candle of that sale, in the 40th order."
     }
   ],
   "materialCost": {
